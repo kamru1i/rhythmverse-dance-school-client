@@ -1,5 +1,9 @@
-export const CardSkeletonGrid = ({ count = 6 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+export const CardSkeletonGrid = ({ count = 6, columns = 3 }) => (
+  <div
+    className={`grid grid-cols-1 sm:grid-cols-2 ${
+      columns === 4 ? "lg:grid-cols-4 gap-5" : "lg:grid-cols-3 gap-6"
+    } mt-6`}
+  >
     {Array.from({ length: count }).map((_, idx) => (
       <div
         key={idx}

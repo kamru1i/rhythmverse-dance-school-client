@@ -25,6 +25,11 @@ import useAdmin from "../../hooks/useAdmin";
 import useInstructor from "../../hooks/useInstructor";
 import useWishlist from "../../hooks/useWishlist";
 import { API_BASE_URL } from "../../config/api";
+import {
+  DEFAULT_CLASS_IMAGE,
+  DEFAULT_INSTRUCTOR_IMAGE,
+  handleImageError,
+} from "../../utils/imageFallback";
 
 const ClassDetails = () => {
   const { id } = useParams();
@@ -198,8 +203,9 @@ const ClassDetails = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           <div className="relative rounded-3xl overflow-hidden shadow-xl border border-base-300">
             <img
-              src={classItem.image}
+              src={classItem.image || DEFAULT_CLASS_IMAGE}
               alt={classItem.title}
+              onError={handleImageError(DEFAULT_CLASS_IMAGE)}
               className="w-full h-[380px] lg:h-[500px] object-cover"
             />
             <span className="badge badge-secondary badge-lg font-bold absolute top-4 left-4">
@@ -316,8 +322,9 @@ const ClassDetails = () => {
             >
               <img
                 referrerPolicy="no-referrer"
-                src={classItem.instructor?.image}
+                src={classItem.instructor?.image || DEFAULT_INSTRUCTOR_IMAGE}
                 alt={classItem.instructor?.name}
+                onError={handleImageError(DEFAULT_INSTRUCTOR_IMAGE)}
                 className="w-14 h-14 rounded-full object-cover object-top ring-2 ring-primary/30"
               />
               <div>

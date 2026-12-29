@@ -14,7 +14,7 @@ import {
 import { AuthContext } from "../../provider/AuthProvider";
 import useAdmin from "../../hooks/useAdmin";
 import useInstructor from "../../hooks/useInstructor";
-import avatarImg from "../../assets/avatar-login.png";
+import avatarImg from "../../assets/avatar-login.webp";
 
 const Sidebar = () => {
   const { user, dark, setDark } = useContext(AuthContext);

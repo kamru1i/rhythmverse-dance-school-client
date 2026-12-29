@@ -1,6 +1,6 @@
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
-import avatarImg from "../../assets/avatar-login.png";
+import avatarImg from "../../assets/avatar-login.webp";
 
 const ManageUsersCard = ({ user, refetch, index }) => {
   const [axiosSecure] = useAxiosSecure();

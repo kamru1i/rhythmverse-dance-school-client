@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
 import { FaBook, FaEnvelope, FaUsers } from "react-icons/fa";
 import StarRating from "../StarRating/StarRating";
+import {
+  DEFAULT_INSTRUCTOR_IMAGE,
+  handleImageError,
+} from "../../utils/imageFallback";
 
 const InstructorsCard = ({ instructor }) => {
   const {
@@ -16,13 +20,15 @@ const InstructorsCard = ({ instructor }) => {
 
   return (
     <article className="card bg-base-100 border border-base-300 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
-      <figure>
+      <figure className="bg-base-200 overflow-hidden">
         <img
           referrerPolicy="no-referrer"
-          className="h-72 w-full object-cover object-top"
-          src={image}
+          className="h-64 w-full object-cover object-top"
+          src={image || DEFAULT_INSTRUCTOR_IMAGE}
           alt={name || "Dance instructor"}
           loading="lazy"
+          decoding="async"
+          onError={handleImageError(DEFAULT_INSTRUCTOR_IMAGE)}
         />
       </figure>
       <div className="card-body">

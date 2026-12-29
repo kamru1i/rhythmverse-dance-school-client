@@ -9,14 +9,11 @@ import useAxiosSecure from "../../hooks/useAxiosSecure";
 const imageHostingToken = import.meta.env.VITE_Image_Upload_Token;
 
 const PRESET_IMAGES = [
-  { label: "Ballet", url: "https://i.ibb.co/kyCZfLr/ballet-dance.jpg" },
-  { label: "Hip-Hop", url: "https://i.ibb.co/P50T4yv/hip-hop-dance.jpg" },
-  {
-    label: "Contemporary",
-    url: "https://i.ibb.co/MM46sW5/Contemporary-dance.jpg",
-  },
-  { label: "Latin", url: "https://i.ibb.co/0tgTsYh/latin-dance.jpg" },
-  { label: "Jazz", url: "https://i.ibb.co/dkXgX2s/jaaz-dance.jpg" },
+  { label: "Ballet", url: "/images/classes/ballet-dance.webp" },
+  { label: "Hip-Hop", url: "/images/classes/hip-hop-dance.webp" },
+  { label: "Contemporary", url: "/images/classes/contemporary-dance.webp" },
+  { label: "Latin", url: "/images/classes/latin-dance.webp" },
+  { label: "Jazz", url: "/images/classes/jazz-dance.webp" },
 ];
 
 const CATEGORIES = [

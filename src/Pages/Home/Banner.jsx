@@ -115,12 +115,18 @@ const Banner = () => {
         modules={[Autoplay, Pagination, Navigation]}
         className="mySwiper"
       >
-        {BANNER_SLIDES.map((slide) => (
-          <SwiperSlide key={slide.title} className="relative">
+        {BANNER_SLIDES.map((slide, index) => (
+          <SwiperSlide
+            key={slide.title}
+            className="relative h-[calc(100vh-4rem)] min-h-[540px]"
+          >
             <img
-              className="w-full h-[520px] lg:h-[82vh] max-h-[780px] object-cover"
+              className="w-full h-[calc(100vh-4rem)] min-h-[540px] object-cover object-[center_20%]"
               src={slide.image}
               alt={slide.tag}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "auto"}
+              decoding="async"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/30" />
             <div

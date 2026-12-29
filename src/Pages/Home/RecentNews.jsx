@@ -2,10 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FaTimes, FaClock, FaArrowRight } from "react-icons/fa";
 import Container from "../../components/Container/Container";
+import {
+  DEFAULT_INSTRUCTOR_IMAGE,
+  handleImageError,
+} from "../../utils/imageFallback";
 
 const NEWS_ITEMS = [
   {
-    image: "https://i.ibb.co/wdr7dq5/arthur-murray.webp",
+    image: "/images/instructors/arthur-murray.webp",
     alt: "Arthur Murray ballroom dance instructor",
     tag: "Technique",
     readTime: "4 min read",
@@ -19,7 +23,7 @@ const NEWS_ITEMS = [
     ],
   },
   {
-    image: "https://i.ibb.co/mt52VCs/Albert-Torres.jpg",
+    image: "/images/instructors/albert-torres.webp",
     alt: "Albert Torres Latin dance choreographer",
     tag: "Style Spotlight",
     readTime: "3 min read",
@@ -33,7 +37,7 @@ const NEWS_ITEMS = [
     ],
   },
   {
-    image: "https://i.ibb.co/rM3pFYy/akram-khan.jpg",
+    image: "/images/instructors/akram-khan.webp",
     alt: "Akram Khan contemporary fusion dancer",
     tag: "Foundations",
     readTime: "5 min read",
@@ -44,6 +48,20 @@ const NEWS_ITEMS = [
       "Even street and Latin champions credit classical ballet mechanics for cleaner spins, safer landings, and effortless balance.",
       "You do not need prior training to start at RhythmVerse. Our Beginner Ballet track emphasizes joint-friendly alignment, clear port de bras, and encouraging small-group feedback.",
       "Within a single 12-week term, dancers notice stronger core stability, heightened musical sensitivity, and poised confidence across every other class they take.",
+    ],
+  },
+  {
+    image: "/images/instructors/les-twins.webp",
+    alt: "Les Twins street dance choreographers",
+    tag: "Urban Culture",
+    readTime: "4 min read",
+    title: "Street & Hip-Hop Grooves: Finding Your Freestyle Voice",
+    summary:
+      "Build rhythmic pocket, musicality, and live cypher confidence through foundational street styles and crew culture.",
+    body: [
+      "Street and hip-hop dance thrive on authentic personal groove. Rather than memorizing counts rigidly, dancers learn to listen deep inside the snare, bassline, and vocal textures of every track.",
+      "In Studio B — Rhythm Loft, our weekly Urban and Hip-Hop labs blend popping, locking, and breaking drills with supportive freestyle circles where every student experiments freely.",
+      "Consistent cypher practice sharpens reaction speed, stage presence, and storytelling—empowering you to command any room with unmistakable rhythm.",
     ],
   },
 ];
@@ -63,22 +81,24 @@ const RecentNews = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pb-8">
           {NEWS_ITEMS.map((item) => (
             <article
               key={item.title}
-              className="card bg-base-100 border border-base-300 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden"
+              className="card bg-base-100 border border-base-300 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden h-full flex flex-col"
             >
-              <figure>
+              <figure className="bg-base-200 overflow-hidden">
                 <img
-                  className="h-64 w-full object-cover object-top"
+                  className="h-52 w-full object-cover object-top"
                   src={item.image}
                   alt={item.alt}
                   loading="lazy"
+                  decoding="async"
+                  onError={handleImageError(DEFAULT_INSTRUCTOR_IMAGE)}
                 />
               </figure>
-              <div className="card-body">
-                <div className="flex items-center justify-between text-xs font-semibold opacity-70 mb-1">
+              <div className="card-body p-5 flex-1 flex flex-col gap-2">
+                <div className="flex items-center justify-between text-xs font-semibold opacity-70">
                   <span className="badge badge-secondary badge-sm">
                     {item.tag}
                   </span>
@@ -86,17 +106,17 @@ const RecentNews = () => {
                     <FaClock /> {item.readTime}
                   </span>
                 </div>
-                <h3 className="card-title font-display text-2xl font-bold">
+                <h3 className="card-title font-display text-xl font-bold leading-snug line-clamp-2">
                   {item.title}
                 </h3>
-                <p className="text-sm opacity-80 leading-relaxed">
+                <p className="text-sm opacity-80 leading-relaxed line-clamp-3">
                   {item.summary}
                 </p>
-                <div className="card-actions justify-end mt-4">
+                <div className="card-actions justify-end mt-auto pt-3">
                   <button
                     type="button"
                     onClick={() => setActiveArticle(item)}
-                    className="btn btn-sm btn-outline btn-primary rounded-full gap-1.5"
+                    className="btn btn-sm btn-outline btn-primary rounded-full gap-1.5 w-full"
                   >
                     Read Article <FaArrowRight />
                   </button>
@@ -109,10 +129,11 @@ const RecentNews = () => {
         {activeArticle && (
           <div className="modal modal-open z-50" role="dialog" aria-modal="true">
             <div className="modal-box max-w-2xl p-0 overflow-hidden">
-              <div className="relative">
+              <div className="relative bg-base-200">
                 <img
                   src={activeArticle.image}
                   alt={activeArticle.alt}
+                  onError={handleImageError(DEFAULT_INSTRUCTOR_IMAGE)}
                   className="w-full h-64 object-cover object-top"
                 />
                 <button

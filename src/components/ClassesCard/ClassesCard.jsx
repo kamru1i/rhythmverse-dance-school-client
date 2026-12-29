@@ -8,6 +8,10 @@ import useAdmin from "../../hooks/useAdmin";
 import useInstructor from "../../hooks/useInstructor";
 import useWishlist from "../../hooks/useWishlist";
 import StarRating from "../StarRating/StarRating";
+import {
+  DEFAULT_CLASS_IMAGE,
+  handleImageError,
+} from "../../utils/imageFallback";
 
 const ClassesCard = ({ singleClass }) => {
   const { user } = useContext(AuthContext);
@@ -102,10 +106,12 @@ const ClassesCard = ({ singleClass }) => {
       <figure className="relative">
         <Link to={`/classes/${_id}`} className="block w-full">
           <img
-            className="h-60 w-full object-cover hover:scale-105 transition-transform duration-500"
-            src={image}
+            className="h-56 w-full object-cover hover:scale-105 transition-transform duration-500"
+            src={image || DEFAULT_CLASS_IMAGE}
             alt={title || "Dance class"}
             loading="lazy"
+            decoding="async"
+            onError={handleImageError(DEFAULT_CLASS_IMAGE)}
           />
         </Link>
 

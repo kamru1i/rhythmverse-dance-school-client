@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import { GrMenu } from "react-icons/gr";
 import { FaHeart, FaMoon, FaSun, FaSignOutAlt, FaColumns } from "react-icons/fa";
 import Container from "../../components/Container/Container";
-import avatarImg from "../../assets/avatar-login.png";
+import avatarImg from "../../assets/avatar-login.webp";
 import { AuthContext } from "../../provider/AuthProvider";
 import useAdmin from "../../hooks/useAdmin";
 import useInstructor from "../../hooks/useInstructor";
@@ -66,9 +66,9 @@ const Navbar = () => {
   );
 
   return (
-    <header className="fixed top-0 left-0 w-full bg-base-100/90 backdrop-blur-md border-b border-base-300/70 text-base-content z-50">
-      <Container>
-        <div className="navbar px-0 min-h-[4.25rem]">
+    <header className="fixed top-0 left-0 w-full h-16 bg-base-100/95 backdrop-blur-md border-b border-base-300/70 text-base-content z-50 flex items-center">
+      <Container className="w-full">
+        <div className="navbar px-0 min-h-0 h-16 py-0">
           <div className="navbar-start gap-2">
             <div className="dropdown z-50">
               <button
@@ -91,10 +91,10 @@ const Navbar = () => {
               to="/"
               className="flex flex-col leading-none group"
             >
-              <span className="font-display font-extrabold text-2xl lg:text-3xl tracking-tight group-hover:text-primary transition-colors">
+              <span className="font-display font-extrabold text-xl lg:text-2xl tracking-tight group-hover:text-primary transition-colors">
                 RhythmVerse
               </span>
-              <span className="text-[10px] lg:text-[11px] opacity-65 font-bold uppercase tracking-[0.28em] mt-1">
+              <span className="text-[10px] opacity-65 font-bold uppercase tracking-[0.26em] mt-0.5">
                 Dance School
               </span>
             </Link>

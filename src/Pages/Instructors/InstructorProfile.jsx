@@ -8,6 +8,10 @@ import ClassesCard from "../../components/ClassesCard/ClassesCard";
 import StarRating from "../../components/StarRating/StarRating";
 import { DetailsSkeleton } from "../../components/Skeletons/Skeletons";
 import { API_BASE_URL } from "../../config/api";
+import {
+  DEFAULT_INSTRUCTOR_IMAGE,
+  handleImageError,
+} from "../../utils/imageFallback";
 
 const InstructorProfile = () => {
   const { email } = useParams();
@@ -62,16 +66,17 @@ const InstructorProfile = () => {
           <FaArrowLeft /> All Instructors
         </Link>
 
-        <div className="card lg:card-side bg-base-100 border border-base-300 shadow-lg overflow-hidden mb-14">
-          <figure className="lg:w-96 shrink-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 bg-base-100 border border-base-300 rounded-2xl shadow-lg overflow-hidden mb-14">
+          <div className="lg:col-span-4 bg-base-200 overflow-hidden">
             <img
               referrerPolicy="no-referrer"
-              src={profile.image}
+              src={profile.image || DEFAULT_INSTRUCTOR_IMAGE}
               alt={profile.name}
+              onError={handleImageError(DEFAULT_INSTRUCTOR_IMAGE)}
               className="w-full h-80 lg:h-full object-cover object-top"
             />
-          </figure>
-          <div className="card-body p-8 lg:p-12 justify-center space-y-4">
+          </div>
+          <div className="lg:col-span-8 flex flex-col p-8 lg:p-12 justify-center space-y-4">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
               RhythmVerse Faculty
             </p>
@@ -113,7 +118,7 @@ const InstructorProfile = () => {
         <h2 className="font-display text-3xl font-bold mb-6">
           Courses by {profile.name}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {(profile.classes || []).map((cls) => (
             <ClassesCard key={cls._id} singleClass={cls} />
           ))}

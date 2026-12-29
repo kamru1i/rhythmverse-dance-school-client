@@ -7,6 +7,15 @@ import "./index.css";
 import router from "./routes/router";
 import AuthProvider from "./provider/AuthProvider";
 
+window.addEventListener("vite:preloadError", (event) => {
+  const guardKey = "rhythmverse-chunk-reload";
+  if (!sessionStorage.getItem(guardKey)) {
+    event.preventDefault();
+    sessionStorage.setItem(guardKey, "1");
+    window.location.reload();
+  }
+});
+
 const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById("root")).render(

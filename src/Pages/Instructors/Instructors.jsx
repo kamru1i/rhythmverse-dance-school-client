@@ -52,6 +52,8 @@ const Instructors = () => {
           <label className="input input-bordered rounded-full flex items-center gap-2 w-full">
             <FaSearch className="opacity-50" />
             <input
+              id="instructors-search"
+              name="search"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -69,7 +71,7 @@ const Instructors = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {instructors.map((instructor) => (
             <InstructorsCard key={instructor.email} instructor={instructor} />
           ))}

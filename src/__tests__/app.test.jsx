@@ -7,6 +7,8 @@ import Footer from "../Pages/Shared/Footer";
 import ReceiptModal from "../components/ReceiptModal/ReceiptModal";
 import CertificateModal from "../components/CertificateModal/CertificateModal";
 import ClassesCard from "../components/ClassesCard/ClassesCard";
+import TopInstructor from "../Pages/Home/TopInstructor";
+import RecentNews from "../Pages/Home/RecentNews";
 import { AuthContext } from "../provider/AuthProvider";
 import { API_BASE_URL } from "../config/api";
 
@@ -140,5 +142,32 @@ describe("RhythmVerse Client UI", () => {
     expect(screen.getByText("Certificate of Enrollment")).toBeInTheDocument();
     expect(screen.getByText("Aria Demo Student")).toBeInTheDocument();
     expect(screen.getByText("Latin Dance")).toBeInTheDocument();
+  });
+
+  it("renders TopInstructor portrait and pill badge without card-side figure stretching", () => {
+    const topClasses = [
+      {
+        details: "Traditional cultural dance masterclass.",
+        students: 65,
+        category: "Folk & Cultural",
+        instructor: {
+          name: "Mansiya V. P.",
+          email: "mansiyavp@gmail.com",
+          image: "/images/instructors/mansiya-vp.webp",
+        },
+      },
+    ];
+    renderWithProviders(<TopInstructor classes={topClasses} />);
+    expect(screen.getByAltText("Mansiya V. P.")).toBeInTheDocument();
+    expect(screen.getByText("Instructor of the Year")).toBeInTheDocument();
+    expect(screen.getByText("65+")).toBeInTheDocument();
+  });
+
+  it("renders RecentNews with 4 articles", () => {
+    renderWithProviders(<RecentNews />);
+    expect(screen.getAllByRole("article")).toHaveLength(4);
+    expect(
+      screen.getByText(/Street & Hip-Hop Grooves/i)
+    ).toBeInTheDocument();
   });
 });

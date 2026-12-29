@@ -111,6 +111,8 @@ const Classes = () => {
             <label className="input input-bordered flex items-center gap-2 lg:col-span-2 w-full">
               <FaSearch className="opacity-50" />
               <input
+                id="classes-search"
+                name="search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -120,6 +122,8 @@ const Classes = () => {
             </label>
 
             <select
+              id="classes-level"
+              name="level"
               aria-label="Filter by skill level"
               className="select select-bordered w-full"
               value={level}
@@ -133,6 +137,8 @@ const Classes = () => {
             </select>
 
             <input
+              id="classes-max-price"
+              name="maxPrice"
               type="number"
               min="0"
               aria-label="Maximum price"
@@ -143,6 +149,8 @@ const Classes = () => {
             />
 
             <select
+              id="classes-sort"
+              name="sort"
               aria-label="Sort classes"
               className="select select-bordered w-full"
               value={sort}
@@ -219,7 +227,7 @@ const Classes = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {classes.map((singleClass) => (
             <ClassesCard key={singleClass._id} singleClass={singleClass} />
           ))}

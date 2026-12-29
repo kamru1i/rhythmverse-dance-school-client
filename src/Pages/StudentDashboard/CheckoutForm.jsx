@@ -129,6 +129,16 @@ const CheckoutForm = ({ selectedClass, price }) => {
   return (
     <div>
       <form onSubmit={handleSubmit}>
+        <div className="rounded-xl bg-base-200/80 border border-base-300 px-4 py-3 mt-3 text-xs space-y-1">
+          <p className="font-bold text-primary uppercase tracking-wider">
+            Stripe Sandbox Test Mode — No real charge
+          </p>
+          <p className="opacity-80">
+            Test Card: <code className="font-mono font-semibold">4242 4242 4242 4242</code>{" "}
+            &middot; Expiry: <code className="font-mono font-semibold">12/28</code>{" "}
+            &middot; CVC: <code className="font-mono font-semibold">424</code>
+          </p>
+        </div>
         <div className="border border-base-300 bg-white p-4 rounded-xl mt-4 mb-6">
           <CardElement
             options={{

@@ -28,23 +28,23 @@ const DANCE_CATEGORIES = [
 
 const Home = () => {
   const { data: classes = [], isPending: classesLoading } = useQuery({
-    queryKey: ["popularClasses", 6],
+    queryKey: ["popularClasses", 4],
     queryFn: async () => {
-      const res = await axios.get(`${API_BASE_URL}/classes?limit=6`);
+      const res = await axios.get(`${API_BASE_URL}/classes?limit=4`);
       return res.data;
     },
   });
 
   const { data: instructors = [], isPending: instructorsLoading } = useQuery({
-    queryKey: ["popularInstructors", 6],
+    queryKey: ["popularInstructors", 4],
     queryFn: async () => {
-      const res = await axios.get(`${API_BASE_URL}/instructors?limit=6`);
+      const res = await axios.get(`${API_BASE_URL}/instructors?limit=4`);
       return res.data;
     },
   });
 
   return (
-    <div className="pt-[4.25rem]">
+    <div className="pt-16">
       <Helmet>
         <title>RhythmVerse Dance School — Master the Art of Movement</title>
       </Helmet>
@@ -114,7 +114,7 @@ const Home = () => {
 
       {classesLoading ? (
         <Container>
-          <CardSkeletonGrid count={6} />
+          <CardSkeletonGrid count={4} columns={4} />
         </Container>
       ) : (
         <PopularClasses classes={classes} />
@@ -122,7 +122,7 @@ const Home = () => {
 
       {instructorsLoading ? (
         <Container>
-          <CardSkeletonGrid count={6} />
+          <CardSkeletonGrid count={4} columns={4} />
         </Container>
       ) : (
         <PopularInstructors instructors={instructors} />

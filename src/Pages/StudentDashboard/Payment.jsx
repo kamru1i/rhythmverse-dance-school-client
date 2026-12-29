@@ -9,6 +9,10 @@ import useAxiosSecure from "../../hooks/useAxiosSecure";
 import CheckoutForm from "./CheckoutForm";
 import ReceiptModal from "../../components/ReceiptModal/ReceiptModal";
 import { AuthContext } from "../../provider/AuthProvider";
+import {
+  DEFAULT_CLASS_IMAGE,
+  handleImageError,
+} from "../../utils/imageFallback";
 
 const stripePublishableKey = import.meta.env.VITE_Payment_Gateway_PK;
 const stripePromise = stripePublishableKey
@@ -113,8 +117,9 @@ const Payment = () => {
 
       <div className="card bg-base-100 border border-base-300 shadow-sm p-6 flex flex-col sm:flex-row gap-4 items-center">
         <img
-          src={selectedClass.image}
+          src={selectedClass.image || DEFAULT_CLASS_IMAGE}
           alt={selectedClass.name}
+          onError={handleImageError(DEFAULT_CLASS_IMAGE)}
           className="w-28 h-24 object-cover rounded-xl"
         />
         <div className="flex-1 text-center sm:text-left">

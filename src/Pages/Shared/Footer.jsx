@@ -158,6 +158,8 @@ const Footer = () => {
           </p>
           <form onSubmit={handleSubscribe} className="join w-full">
             <input
+              id="footer-newsletter-email"
+              name="newsletterEmail"
               type="email"
               required
               value={email}
