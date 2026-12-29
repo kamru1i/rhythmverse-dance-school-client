@@ -1,11 +1,9 @@
 import { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import Swal from "sweetalert2";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { FaCloudUploadAlt, FaLink } from "react-icons/fa";
 import { AuthContext } from "../../provider/AuthProvider";
-import { storage } from "../../firebase/firebase.config";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 
 const imageHostingToken = import.meta.env.VITE_Image_Upload_Token;
@@ -13,7 +11,10 @@ const imageHostingToken = import.meta.env.VITE_Image_Upload_Token;
 const PRESET_IMAGES = [
   { label: "Ballet", url: "https://i.ibb.co/kyCZfLr/ballet-dance.jpg" },
   { label: "Hip-Hop", url: "https://i.ibb.co/P50T4yv/hip-hop-dance.jpg" },
-  { label: "Contemporary", url: "https://i.ibb.co/MM46sW5/Contemporary-dance.jpg" },
+  {
+    label: "Contemporary",
+    url: "https://i.ibb.co/MM46sW5/Contemporary-dance.jpg",
+  },
   { label: "Latin", url: "https://i.ibb.co/0tgTsYh/latin-dance.jpg" },
   { label: "Jazz", url: "https://i.ibb.co/dkXgX2s/jaaz-dance.jpg" },
 ];
@@ -44,16 +45,9 @@ async function uploadCoverImage({ uploadMode, imageUrl, selectedFile }) {
     throw new Error("Please choose an image file to upload.");
   }
 
-  if (uploadMode === "firebase") {
-    const safeName = `${Date.now()}-${selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const storageRef = ref(storage, `classes/${safeName}`);
-    await uploadBytes(storageRef, selectedFile);
-    return getDownloadURL(storageRef);
-  }
-
   if (!imageHostingToken) {
     throw new Error(
-      "ImgBB API key is not configured. Please use Direct URL or Firebase Storage upload."
+      "ImgBB API key is not configured. Please use Direct URL or Presets."
     );
   }
 
@@ -76,9 +70,21 @@ const AddClass = () => {
   const { register, handleSubmit, reset } = useForm();
   const [isLoading, setIsLoading] = useState(false);
 
-  const [uploadMode, setUploadMode] = useState("url"); // "url" | "firebase" | "imgbb"
+  const [uploadMode, setUploadMode] = useState(
+    imageHostingToken ? "imgbb" : "url"
+  );
   const [imageUrl, setImageUrl] = useState(PRESET_IMAGES[0].url);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [filePreview, setFilePreview] = useState("");
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    if (filePreview) {
+      URL.revokeObjectURL(filePreview);
+    }
+    setSelectedFile(file);
+    setFilePreview(file ? URL.createObjectURL(file) : "");
+  };
 
   const onSubmit = async (data) => {
     setIsLoading(true);
@@ -115,7 +121,11 @@ const AddClass = () => {
       const res = await axiosSecure.post("/classes", classData);
       if (res.data?.insertedId) {
         reset();
+        if (filePreview) {
+          URL.revokeObjectURL(filePreview);
+        }
         setSelectedFile(null);
+        setFilePreview("");
         Swal.fire({
           position: "top-end",
           icon: "success",
@@ -157,6 +167,17 @@ const AddClass = () => {
         <div className="space-y-3">
           <p className="text-sm font-bold">Class Cover Image</p>
           <div className="flex flex-wrap gap-2">
+            {imageHostingToken && (
+              <button
+                type="button"
+                onClick={() => setUploadMode("imgbb")}
+                className={`btn btn-sm rounded-full gap-2 ${
+                  uploadMode === "imgbb" ? "btn-primary" : "btn-outline"
+                }`}
+              >
+                <FaCloudUploadAlt /> Upload Image (ImgBB)
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setUploadMode("url")}
@@ -166,26 +187,6 @@ const AddClass = () => {
             >
               <FaLink /> Direct URL / Presets
             </button>
-            <button
-              type="button"
-              onClick={() => setUploadMode("firebase")}
-              className={`btn btn-sm rounded-full gap-2 ${
-                uploadMode === "firebase" ? "btn-primary" : "btn-outline"
-              }`}
-            >
-              <FaCloudUploadAlt /> Firebase Storage Upload
-            </button>
-            {imageHostingToken && (
-              <button
-                type="button"
-                onClick={() => setUploadMode("imgbb")}
-                className={`btn btn-sm rounded-full gap-2 ${
-                  uploadMode === "imgbb" ? "btn-primary" : "btn-outline"
-                }`}
-              >
-                ImgBB Upload
-              </button>
-            )}
           </div>
 
           {uploadMode === "url" ? (
@@ -221,12 +222,27 @@ const AddClass = () => {
               )}
             </div>
           ) : (
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="file-input file-input-bordered w-full rounded-xl"
-            />
+            <div className="space-y-3">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="file-input file-input-bordered w-full rounded-xl"
+              />
+              {selectedFile && (
+                <p className="text-xs opacity-70">
+                  Selected: <strong>{selectedFile.name}</strong> (
+                  {(selectedFile.size / 1024).toFixed(0)} KB)
+                </p>
+              )}
+              {filePreview && (
+                <img
+                  src={filePreview}
+                  alt="Selected cover preview"
+                  className="h-44 w-full sm:w-80 object-cover rounded-xl border border-base-300"
+                />
+              )}
+            </div>
           )}
         </div>
 
