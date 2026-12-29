@@ -12,6 +12,7 @@ A modern, full-stack dance conservatory enrollment, discovery, payments, and ana
 [![TanStack Query](https://img.shields.io/badge/TanStack_Query-5.109.0-FF4154?style=flat-square&logo=reactquery&logoColor=white)](https://tanstack.com/query)
 [![Stripe](https://img.shields.io/badge/Stripe-10.5.1-635BFF?style=flat-square&logo=stripe&logoColor=white)](https://stripe.com/)
 [![Hosting](https://img.shields.io/badge/Hosted_on-Firebase_Hosting-DD2C00?style=flat-square&logo=firebase&logoColor=white)](https://rhythmverse-dance-school.web.app)
+[![CI / Firebase Deploy](https://img.shields.io/github/actions/workflow/status/kamru1i/rhythmverse-dance-school-client/firebase-hosting-merge.yml?branch=main&style=flat-square&label=CI%20%2F%20Firebase%20Deploy)](https://github.com/kamru1i/rhythmverse-dance-school-client/actions/workflows/firebase-hosting-merge.yml)
 [![Tests](https://img.shields.io/badge/Vitest-8%2F8_passing-059669?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![npm audit](https://img.shields.io/badge/npm_audit-0_vulnerabilities-059669?style=flat-square&logo=npm&logoColor=white)](#performance--security-highlights)
 
@@ -81,7 +82,7 @@ flowchart LR
 | **Discovery & Class Catalog** | Live keyword search, 11 dance-style pills, skill level filter, max-price filter, 5 sort modes, occupancy progress bars, full class detail view with weekly schedule, syllabus, reviews & related classes | URL-synced category query params via `useSearchParams`; TanStack Query v5 keyed caching; accessible `id`/`name` form controls |
 | **Instructors & Weekly Timetable** | Deduplicated instructor directory, individual instructor profile pages (`/instructors/:email`), interactive day/level weekly studio timetable (`/schedule`) | Enrolled sessions highlighted automatically when signed in; consistent 4-column responsive desktop grids (`xl:grid-cols-4`) |
 | **Student Toolkit** | Saved Wishlist with navbar counter badge, Selected Classes cart, Stripe Elements checkout (+ test-card hint & Demo Sandbox fallback), Payment History, printable Receipt modal, Star Reviews, Enrollment Certificate modal | Server-authoritative tuition checks on checkout; `window.print()` stylesheet rules for clean receipts & certificates |
-| **Instructor Portal** | Recharts analytics overview, 3-tab class creation form (**ImgBB Upload**, **Direct URL**, and curated local **WebP Presets**), edit seats/price, delete own classes, view admin feedback | `react-hook-form` validation; module-scoped ImgBB upload helper; strict `InstructorRoute` guard |
+| **Instructor Portal** | Recharts analytics overview, 2-mode cover image uploader (**ImgBB Upload** + **Direct URL**) with curated local **WebP Presets**, edit seats/price, delete own classes, view admin feedback | `react-hook-form` validation; module-scoped ImgBB upload helper; strict `InstructorRoute` guard |
 | **Admin Portal** | Recharts KPIs & revenue/category/status charts, Approve/Deny class moderation queue, feedback modal, User Role Management table | Protected `AdminRoute` guard; Demo Admin is safeguarded server-side from modifying primary admin accounts |
 | **1-Click Portfolio Demo Auth** | Instant login buttons on `/login` for **Student**, **Instructor**, and **Admin** roles | Auto-creates missing demo Firebase Auth users on first click and syncs role via authenticated `PUT /users` |
 
@@ -142,6 +143,7 @@ flowchart LR
 - **Auth & Role Guards:** `useAxiosSecure` attaches fresh Firebase ID tokens on every protected request and signs out/redirects on `401`. Protected routes enforce `PrivateRoute`, `InstructorRoute`, and `AdminRoute`.
 - **Stale-Chunk Recovery:** `lazyWithRetry` (`src/routes/lazyPages.jsx`) paired with a `vite:preloadError` listener (`src/main.jsx`) auto-reloads once with a `sessionStorage` guard if a user hits an older cached chunk after a new deploy.
 - **Checks Passing:** `npm audit` → **`0 vulnerabilities`**, `npm run lint` (`eslint src --max-warnings 0`) → **0 errors / 0 warnings**, `npm test` (`vitest run`) → **`8/8` passing**.
+- **Quality & Verification Snapshot:** Verified live in desktop Chrome with **`0` console errors**, **`0` broken images** across `/`, `/classes`, `/instructors`, and `/schedule`, and crisp **`64px` navbar + `100vh`/`100dvh` hero** proportions captured at `1280×900` in `./docs/preview.png`.
 
 ---
 
