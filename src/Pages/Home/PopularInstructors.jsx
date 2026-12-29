@@ -3,33 +3,37 @@ import { FaArrowRight } from "react-icons/fa";
 import Container from "../../components/Container/Container";
 import PopularInstructorsCard from "../../components/PopularInstructorsCard/PopularInstructorsCard";
 
-const PopularInstructors = ({ classes }) => {
+const PopularInstructors = ({ instructors }) => {
   return (
-    <Container>
-      <div className="py-16">
-        <h2 className="text-4xl font-bold uppercase text-center mb-16">
-          Popular Instructors
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {classes.map((instructor) => (
-            <PopularInstructorsCard
-              key={instructor._id}
-              instructor={instructor}
-            />
-          ))}
-        </div>
-
-        <div className="flex justify-end mt-10">
+    <section className="py-14 bg-base-200/45 border-y border-base-300/70">
+      <Container>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
+              Learn From Masters
+            </p>
+            <h2 className="font-display text-3xl lg:text-5xl font-bold mt-2">
+              Featured Instructors
+            </h2>
+          </div>
           <Link
             to="/instructors"
-            className="px-5 py-3 bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] cursor-pointer text-base lg:text-lg font-medium uppercase transition transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:transform-none inline-flex items-center gap-3"
+            className="btn btn-outline btn-primary rounded-full gap-2 self-start md:self-auto"
           >
             See All Instructors <FaArrowRight />
           </Link>
         </div>
-      </div>
-    </Container>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {instructors.map((instructor) => (
+            <PopularInstructorsCard
+              key={instructor.email}
+              instructor={instructor}
+            />
+          ))}
+        </div>
+      </Container>
+    </section>
   );
 };
 

@@ -4,138 +4,164 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
+import { FaCalendarAlt, FaArrowRight } from "react-icons/fa";
 
-import image01 from "../../assets/home/banner/Contemporary-Fusion-dance.jpg";
-import image02 from "../../assets/home/banner/hip-hop-dance.jpg";
-import image03 from "../../assets/home/banner/Street-Dance.jpg";
-import image04 from "../../assets/home/banner/ballet-dance.jpg";
-import image05 from "../../assets/home/banner/folk-culture-dance.jpg";
-import image06 from "../../assets/home/banner/ballroom-dance.jpg";
-import image07 from "../../assets/home/banner/jaaz-dance.jpg";
-import image08 from "../../assets/home/banner/latin-dance.jpg";
-import image09 from "../../assets/home/banner/Musical-Theater-Dance.jpg";
-import image10 from "../../assets/home/banner/Contemporary-dance-2.jpg";
+import image01 from "../../assets/home/banner/Contemporary-Fusion-dance.webp";
+import image02 from "../../assets/home/banner/hip-hop-dance.webp";
+import image03 from "../../assets/home/banner/Street-Dance.webp";
+import image04 from "../../assets/home/banner/ballet-dance.webp";
+import image05 from "../../assets/home/banner/folk-culture-dance.webp";
+import image06 from "../../assets/home/banner/ballroom-dance.webp";
+import image07 from "../../assets/home/banner/jaaz-dance.webp";
+import image08 from "../../assets/home/banner/latin-dance.webp";
+import image09 from "../../assets/home/banner/Musical-Theater-Dance.webp";
+import image10 from "../../assets/home/banner/Contemporary-dance-2.webp";
 
 const BANNER_SLIDES = [
   {
     image: image01,
-    title: "Contemporary Fusion Dance",
+    tag: "Contemporary Fusion",
+    title: "Where Classical Grace Meets Modern Expression",
     description:
-      "Contemporary fusion combines elements of different dance styles, often blending modern, ballet, jazz, and other forms to create a unique and expressive movement vocabulary.",
+      "Blend ballet alignment, jazz isolations, and expressive floorwork in our signature studio series.",
     align: "left",
   },
   {
     image: image02,
-    title: "Hip-hop Dance",
+    tag: "Hip-Hop",
+    title: "Command the Beat with Urban Energy",
     description:
-      "Hip-hop dance originated in African American and Latinx communities and is characterized by its high-energy, urban style including popping, locking, breaking, and freestyle.",
+      "Build groove, popping, locking, and stage confidence alongside award-winning choreographers.",
     align: "right",
   },
   {
     image: image03,
-    title: "Street Dance Styles",
+    tag: "Street / Urban",
+    title: "Freestyle Foundations & Crew Culture",
     description:
-      "Street dance styles include breaking, popping, locking, krumping, waacking, and more. These styles originated in urban communities and emphasize freestyle and improvisation.",
+      "From breaking footwork to waacking lines—sharpen your improvisation in live cypher sessions.",
     align: "left",
   },
   {
     image: image04,
-    title: "Ballet Dance",
+    tag: "Ballet",
+    title: "Timeless Technique & Precision at the Barre",
     description:
-      "Ballet is a classical dance form characterized by precise and graceful movements, pointe work, and a strong emphasis on technique, posture, and musicality.",
+      "Develop posture, turnout, musicality, and poised artistry across beginner to advanced tracks.",
     align: "right",
   },
   {
     image: image05,
-    title: "Folk & Culture Dance",
+    tag: "Folk & Cultural",
+    title: "Celebrate Global Movement Traditions",
     description:
-      "Explore traditional folk and cultural dances from different regions and countries, connecting with diverse movement traditions and rhythmic heritage.",
+      "Immerse yourself in heritage rhythms, storytelling choreography, and vibrant ensemble forms.",
     align: "left",
   },
   {
     image: image06,
-    title: "Ballroom Dance",
+    tag: "Ballroom",
+    title: "Elegance, Frame & Partner Connection",
     description:
-      "Ballroom dance includes partner dances such as waltz, foxtrot, tango, rumba, and swing—emphasizing precise footwork, posture, and partner communication.",
+      "Master waltz, foxtrot, tango, rumba, and swing for social galas and competitive floors.",
     align: "left",
   },
   {
     image: image07,
-    title: "Jazz Dance",
+    tag: "Jazz",
+    title: "Syncopated Power & Show-Stopping Style",
     description:
-      "Jazz dance blends ballet, modern dance, and popular styles with energetic movements, syncopated rhythms, isolations, and expressive improvisation.",
+      "Dynamic turns, leaps, and theatrical commercial combinations designed to light up every stage.",
     align: "right",
   },
   {
     image: image08,
-    title: "Latin Dance",
+    tag: "Latin",
+    title: "Salsa, Bachata & Pure Rhythmic Fire",
     description:
-      "Latin dance styles include salsa, bachata, merengue, cha-cha-cha, and samba—known for vibrant movements, rhythmic hip action, and partner connection.",
+      "Cultivate Cuban motion, partner lead/follow fluency, and effortless social floor musicality.",
     align: "right",
   },
   {
     image: image09,
-    title: "Musical Theater Dance",
+    tag: "Musical Theater",
+    title: "Bring Every Story to Life on Stage",
     description:
-      "Musical theater dance combines diverse dance vocabularies with storytelling, character development, and stage performance techniques.",
+      "Unite expressive acting, Broadway jazz vocabulary, and ensemble blocking for the spotlight.",
     align: "left",
   },
   {
     image: image10,
-    title: "Contemporary Dance",
+    tag: "Contemporary",
+    title: "Fluidity, Breath & Unbound Creativity",
     description:
-      "Contemporary dance is a fluid and expressive art form that explores unique movement qualities, creativity, individuality, and spatial dynamics.",
+      "Explore release technique, momentum, and emotional storytelling in our Grand Hall studio.",
     align: "left",
   },
 ];
 
 const Banner = () => {
   return (
-    <Swiper
-      spaceBetween={0}
-      centeredSlides={true}
-      autoplay={{
-        delay: 5000,
-        disableOnInteraction: false,
-      }}
-      pagination={{
-        clickable: true,
-      }}
-      navigation={true}
-      modules={[Autoplay, Pagination, Navigation]}
-      className="mySwiper"
-    >
-      {BANNER_SLIDES.map((slide) => (
-        <SwiperSlide key={slide.title} className="relative">
-          <img
-            className="w-full h-[500px] lg:h-[85vh] object-cover"
-            src={slide.image}
-            alt={slide.title}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/25" />
-          <div
-            className={`absolute top-1/2 -translate-y-1/2 w-5/6 lg:w-2/5 space-y-5 px-4 ${
-              slide.align === "right"
-                ? "right-6 lg:right-14 text-right"
-                : "left-6 lg:left-14 text-left"
-            }`}
-          >
-            <h2 className="text-2xl lg:text-5xl font-extrabold text-white drop-shadow">
-              {slide.title}
-            </h2>
-            <p className="text-sm lg:text-lg font-medium text-gray-100 drop-shadow">
-              {slide.description}
-            </p>
-            <Link
-              to="/classes"
-              className="inline-block px-6 py-3 bg-[#FDD8D6] text-gray-900 hover:bg-white cursor-pointer text-sm lg:text-lg font-semibold uppercase transition transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:transform-none"
+    <section aria-label="Featured dance styles">
+      <Swiper
+        spaceBetween={0}
+        centeredSlides={true}
+        autoplay={{
+          delay: 5500,
+          disableOnInteraction: false,
+        }}
+        pagination={{ clickable: true }}
+        navigation={true}
+        modules={[Autoplay, Pagination, Navigation]}
+        className="mySwiper"
+      >
+        {BANNER_SLIDES.map((slide) => (
+          <SwiperSlide key={slide.title} className="relative">
+            <img
+              className="w-full h-[520px] lg:h-[82vh] max-h-[780px] object-cover"
+              src={slide.image}
+              alt={slide.tag}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/30" />
+            <div
+              className={`absolute top-1/2 -translate-y-1/2 w-[88%] lg:w-[46%] space-y-5 px-4 ${
+                slide.align === "right"
+                  ? "right-6 lg:right-16 text-right ml-auto"
+                  : "left-6 lg:left-16 text-left"
+              }`}
             >
-              Enroll Now
-            </Link>
-          </div>
-        </SwiperSlide>
-      ))}
-    </Swiper>
+              <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.22em] bg-[#fdd8d6]/90 text-[#1e1720]">
+                {slide.tag}
+              </span>
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-6xl font-bold text-white leading-tight drop-shadow">
+                {slide.title}
+              </h1>
+              <p className="text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed drop-shadow max-w-xl inline-block">
+                {slide.description}
+              </p>
+              <div
+                className={`flex flex-wrap gap-3 pt-2 ${
+                  slide.align === "right" ? "justify-end" : "justify-start"
+                }`}
+              >
+                <Link
+                  to={`/classes?category=${encodeURIComponent(slide.tag)}`}
+                  className="btn btn-primary rounded-full px-7 font-semibold gap-2"
+                >
+                  Explore Classes <FaArrowRight />
+                </Link>
+                <Link
+                  to="/schedule"
+                  className="btn bg-white/15 hover:bg-white/25 text-white border border-white/40 rounded-full px-6 font-semibold gap-2 backdrop-blur-sm"
+                >
+                  <FaCalendarAlt /> Weekly Schedule
+                </Link>
+              </div>
+            </div>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </section>
   );
 };
 

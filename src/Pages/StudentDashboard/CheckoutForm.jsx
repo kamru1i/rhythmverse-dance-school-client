@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { AuthContext } from "../../provider/AuthProvider";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
+import ReceiptModal from "../../components/ReceiptModal/ReceiptModal";
 
 const CheckoutForm = ({ selectedClass, price }) => {
   const [axiosSecure] = useAxiosSecure();
@@ -17,6 +18,7 @@ const CheckoutForm = ({ selectedClass, price }) => {
   const [clientSecret, setClientSecret] = useState("");
   const [cardError, setCardError] = useState("");
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [receiptPayment, setReceiptPayment] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -47,14 +49,10 @@ const CheckoutForm = ({ selectedClass, price }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!stripe || !elements || !clientSecret) {
-      return;
-    }
+    if (!stripe || !elements || !clientSecret) return;
 
     const card = elements.getElement(CardElement);
-    if (!card) {
-      return;
-    }
+    if (!card) return;
 
     setCardError("");
     setPaymentLoading(true);
@@ -87,20 +85,19 @@ const CheckoutForm = ({ selectedClass, price }) => {
       }
 
       if (paymentIntent?.status === "succeeded") {
-        const payment = {
+        const res = await axiosSecure.post("/payments", {
           transactionId: paymentIntent.id,
           price,
           name: selectedClass.name,
           classId: selectedClass.classId,
           selectedClassId: selectedClass._id,
           image: selectedClass.image,
+          paymentMethod: "stripe",
           date: new Intl.DateTimeFormat("en-US", {
             dateStyle: "long",
             timeStyle: "short",
           }).format(new Date()),
-        };
-
-        const res = await axiosSecure.post("/payments", payment);
+        });
         if (res.data?.insertResult?.insertedId) {
           await Promise.all([
             queryClient.invalidateQueries({ queryKey: ["selected"] }),
@@ -113,9 +110,9 @@ const CheckoutForm = ({ selectedClass, price }) => {
             icon: "success",
             title: "Payment completed successfully",
             showConfirmButton: false,
-            timer: 1500,
+            timer: 1400,
           });
-          navigate("/dashboard/myEnrolledClass");
+          setReceiptPayment(res.data.payment);
         }
       }
     } catch (err) {
@@ -130,42 +127,45 @@ const CheckoutForm = ({ selectedClass, price }) => {
   };
 
   return (
-    <div className="max-w-lg mx-auto">
+    <div>
       <form onSubmit={handleSubmit}>
-        <div className="border border-base-300 bg-white p-4 rounded-lg mt-10 mb-6">
+        <div className="border border-base-300 bg-white p-4 rounded-xl mt-4 mb-6">
           <CardElement
             options={{
               style: {
                 base: {
                   fontSize: "16px",
                   color: "#424770",
-                  "::placeholder": {
-                    color: "#aab7c4",
-                  },
+                  "::placeholder": { color: "#aab7c4" },
                 },
-                invalid: {
-                  color: "#9e2146",
-                },
+                invalid: { color: "#9e2146" },
               },
             }}
           />
         </div>
-        <div className="text-center">
-          <button
-            className="px-8 py-2.5 bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] disabled:opacity-50 cursor-pointer text-base lg:text-lg font-medium uppercase transition rounded"
-            type="submit"
-            disabled={!stripe || !clientSecret || paymentLoading}
-          >
-            {paymentLoading ? "Processing..." : `Pay $${price.toFixed(2)}`}
-          </button>
-        </div>
+        <button
+          className="btn btn-primary rounded-full w-full"
+          type="submit"
+          disabled={!stripe || !clientSecret || paymentLoading}
+        >
+          {paymentLoading ? "Processing..." : `Pay $${price.toFixed(2)}`}
+        </button>
       </form>
 
       {cardError && (
-        <p className="text-center text-base text-error font-medium mt-6">
+        <p className="text-center text-sm text-error font-medium mt-4">
           {cardError}
         </p>
       )}
+
+      <ReceiptModal
+        payment={receiptPayment}
+        isOpen={Boolean(receiptPayment)}
+        onClose={() => {
+          setReceiptPayment(null);
+          navigate("/dashboard/myEnrolledClass");
+        }}
+      />
     </div>
   );
 };

@@ -1,23 +1,74 @@
+import { Link } from "react-router-dom";
+import { FaBook, FaEnvelope, FaUsers } from "react-icons/fa";
+import StarRating from "../StarRating/StarRating";
+
 const InstructorsCard = ({ instructor }) => {
-  const { title } = instructor;
-  const { name, image, email } = instructor.instructor || {};
+  const {
+    name,
+    image,
+    email,
+    specialties = [],
+    classCount,
+    totalStudents,
+    avgRating,
+    reviewCount,
+  } = instructor;
 
   return (
-    <div className="card w-full bg-base-100 shadow-xl">
+    <article className="card bg-base-100 border border-base-300 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
       <figure>
         <img
           referrerPolicy="no-referrer"
-          className="h-80 w-full object-cover"
+          className="h-72 w-full object-cover object-top"
           src={image}
           alt={name || "Dance instructor"}
+          loading="lazy"
         />
       </figure>
       <div className="card-body">
-        <h2 className="card-title text-2xl font-bold">{name}</h2>
-        <p className="text-lg font-medium break-all">Email: {email}</p>
-        <p className="text-lg font-medium">Course Name: {title}</p>
+        <h3 className="card-title font-display text-2xl font-bold">{name}</h3>
+        <p className="text-xs opacity-70 inline-flex items-center gap-1.5 break-all">
+          <FaEnvelope /> {email}
+        </p>
+
+        <div className="flex flex-wrap gap-1.5 my-2">
+          {specialties.map((spec) => (
+            <span
+              key={spec}
+              className="badge badge-secondary badge-sm font-semibold"
+            >
+              {spec}
+            </span>
+          ))}
+        </div>
+
+        <StarRating
+          rating={avgRating || 0}
+          count={reviewCount || 0}
+          showLabel
+          size={14}
+        />
+
+        <div className="flex justify-between text-sm opacity-80 pt-2">
+          <span className="inline-flex items-center gap-1.5">
+            <FaUsers className="text-primary" /> {totalStudents || 0} students
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <FaBook className="text-primary" /> {classCount || 0}{" "}
+            {classCount === 1 ? "class" : "classes"}
+          </span>
+        </div>
+
+        <div className="card-actions mt-4">
+          <Link
+            to={`/instructors/${encodeURIComponent(email)}`}
+            className="btn btn-primary btn-sm rounded-full w-full"
+          >
+            View Profile &amp; Classes
+          </Link>
+        </div>
       </div>
-    </div>
+    </article>
   );
 };
 

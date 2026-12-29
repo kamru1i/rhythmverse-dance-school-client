@@ -1,53 +1,78 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { Helmet } from "react-helmet-async";
+import { FaSearch } from "react-icons/fa";
 import Container from "../../components/Container/Container";
 import InstructorsCard from "../../components/InstructorsCard/InstructorsCard";
+import { CardSkeletonGrid } from "../../components/Skeletons/Skeletons";
 import { API_BASE_URL } from "../../config/api";
 
 const Instructors = () => {
+  const [search, setSearch] = useState("");
+
   const {
-    data: classes = [],
+    data: instructors = [],
     isPending,
     isError,
   } = useQuery({
-    queryKey: ["classes"],
+    queryKey: ["instructors", search],
     queryFn: async () => {
-      const res = await axios.get(`${API_BASE_URL}/classes`);
+      const url = search.trim()
+        ? `${API_BASE_URL}/instructors?search=${encodeURIComponent(
+            search.trim()
+          )}`
+        : `${API_BASE_URL}/instructors`;
+      const res = await axios.get(url);
       return res.data;
     },
   });
 
   return (
-    <div className="pt-24">
+    <div className="pt-24 pb-20">
+      <Helmet>
+        <title>RhythmVerse | Instructors</title>
+      </Helmet>
+
       <Container>
-        <Helmet>
-          <title>RhythmVerse | Instructors</title>
-        </Helmet>
-        <div className="py-16">
-          <h2 className="text-4xl font-bold uppercase text-center mb-16">
-            All Instructors
-          </h2>
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
+            World-Class Faculty
+          </p>
+          <h1 className="font-display text-4xl lg:text-5xl font-bold mt-2">
+            Meet Our Instructors
+          </h1>
+          <p className="text-base opacity-75 mt-3">
+            Unique, verified profiles deduplicated across every active studio
+            course.
+          </p>
+        </div>
 
-          {isPending && (
-            <div className="flex justify-center py-20">
-              <span className="loading loading-spinner loading-lg text-primary" />
-            </div>
-          )}
+        <div className="max-w-md mx-auto mb-10">
+          <label className="input input-bordered rounded-full flex items-center gap-2 w-full">
+            <FaSearch className="opacity-50" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search instructor or specialty..."
+              className="grow"
+            />
+          </label>
+        </div>
 
-          {isError && (
-            <div className="alert alert-error max-w-lg mx-auto">
-              <span>
-                Unable to load instructors right now. Please try again.
-              </span>
-            </div>
-          )}
+        {isPending && <CardSkeletonGrid count={6} />}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {classes.map((instructor) => (
-              <InstructorsCard key={instructor._id} instructor={instructor} />
-            ))}
+        {isError && (
+          <div className="alert alert-error max-w-lg mx-auto">
+            <span>Unable to load instructors right now. Please try again.</span>
           </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {instructors.map((instructor) => (
+            <InstructorsCard key={instructor.email} instructor={instructor} />
+          ))}
         </div>
       </Container>
     </div>

@@ -1,36 +1,32 @@
-# RhythmVerse Dance School — Client
+# RhythmVerse Dance School — Client v2.1
 
-A full-stack dance school management & enrollment platform built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **DaisyUI v5**, **Firebase Auth**, **TanStack Query v5**, and **Stripe**.
+A portfolio-grade full-stack dance school management & enrollment platform built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **DaisyUI v5**, **Recharts 3**, **Firebase Auth & Storage**, **TanStack Query v5**, and **Stripe**.
 
 ## Live Links
 - **Frontend (Firebase Hosting):** https://rhythmverse-dance-school.web.app
 - **Backend API (Vercel):** https://rhythm-verse-dance-school-server.vercel.app
+- **Interactive OpenAPI Docs:** https://rhythm-verse-dance-school-server.vercel.app/api-docs
 
-## Features
-- **Public Showcase:** Hero carousel, popular classes, popular instructors, top instructor spotlight, recent news, light/dark theme toggle (persisted).
-- **Student Dashboard:** Select/remove classes, Stripe card checkout, enrolled classes list, payment history.
-- **Instructor Dashboard:** Add new classes (ImgBB image upload), view admin status/feedback, edit seats/pricing, delete classes.
-- **Admin Dashboard:** Approve/deny pending classes, send review feedback, promote users to Instructor or Admin.
-- **Security & Auth:** Firebase Authentication with live ID token forwarding to the API (`useAxiosSecure`), role-guarded routes (`AdminRoute`, `InstructorRoute`, `PrivateRoute`).
+## One-Click Portfolio Demo Accounts
+Launch directly from `/login` — no registration required:
 
-## Tech Stack
-- React 19, Vite 8, React Router 7
-- Tailwind CSS v4, DaisyUI v5
-- TanStack Query v5, Axios, React Hook Form
-- Firebase Auth v13, Stripe (`@stripe/react-stripe-js` v8)
-- Swiper v14, React Spring v10, Lottie React v3, AOS, SweetAlert2, React Icons v5
+| Role | Access |
+|---|---|
+| **Demo Student** | Browse, filter, wishlist, select, sandbox checkout, PDF receipts, reviews & PNG/PDF certificates |
+| **Demo Instructor** | Instructor analytics (Recharts), create classes (URL / Firebase Storage / ImgBB), edit seats/pricing |
+| **Demo Admin** | Revenue & category charts (Recharts), approve/deny classes, send feedback, manage roles (protected from modifying primary admins) |
 
-## Local Setup
-
-```bash
-npm install
-cp .env.example .env.local
-# Fill in Firebase, API URL, Stripe PK, and ImgBB token in .env.local
-npm run dev
-```
+## Feature Highlights (Phases 1–3)
+- **Editorial Design System:** `Playfair Display` + `Plus Jakarta Sans` typography, custom `rhythm-light` & `rhythm-dark` DaisyUI v5 themes, persisted dark mode, glassmorphic navbar, responsive mobile drawer, skip-to-content accessibility.
+- **Discovery & Catalog:** Live search, dance style pills, skill level & max-price filters, sort options, seat occupancy bars, **Class Details** (`/classes/:id`) with syllabus/schedule/reviews/related classes.
+- **Unique Instructors & Weekly Timetable:** Deduplicated `/instructors` directory, `/instructors/:email` profile pages, interactive `/schedule` timetable highlighting enrolled sessions.
+- **Student Toolkit:** Saved **Wishlist**, Stripe checkout with transparent **Demo Sandbox fallback**, downloadable/printable **Payment Receipts**, verified-dancer **Star Reviews**, and downloadable PNG/PDF **Enrollment Certificates**.
+- **Dashboards & Analytics:** Recharts KPIs & charts for both **Admin** and **Instructor** portals, searchable/filterable moderation tables, 3-mode cover image uploader.
+- **Performance & Engineering:** Banner images converted from **19.94 MB JPG → 0.61 MB WebP**, lazy-loaded routes & skeletons, Open Graph / Twitter metadata, `robots.txt` + `sitemap.xml`, Vitest + React Testing Library suite, GitHub Actions CI.
 
 ## Scripts
-- `npm run dev` — Start Vite dev server
-- `npm run build` — Build production bundle
-- `npm run lint` — Run ESLint 10 (`--max-warnings 0`)
-- `npm run preview` — Preview production build locally
+- `npm run dev` — Vite dev server
+- `npm run lint` — ESLint 10 (`--max-warnings 0`)
+- `npm test` — Run Vitest + React Testing Library unit tests
+- `npm run build` — Production build to `dist/`
+- `node scripts/optimize-images.mjs` — Regenerate WebP banners & OG image

@@ -1,4 +1,100 @@
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
 @plugin "daisyui" {
-  themes: light --default, dark --prefersdark, night;
+  themes: rhythm-light --default, rhythm-dark --prefersdark;
+}
+
+@plugin "daisyui/theme" {
+  name: "rhythm-light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #fffdfb;
+  --color-base-200: #f8f1f2;
+  --color-base-300: #ebdadc;
+  --color-base-content: #1e1720;
+  --color-primary: #be185d;
+  --color-primary-content: #ffffff;
+  --color-secondary: #fdd8d6;
+  --color-secondary-content: #2a1820;
+  --color-accent: #9f1239;
+  --color-accent-content: #ffffff;
+  --color-neutral: #241926;
+  --color-neutral-content: #faf5f6;
+  --color-info: #0284c7;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+}
+
+@plugin "daisyui/theme" {
+  name: "rhythm-dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #0f0d13;
+  --color-base-200: #181420;
+  --color-base-300: #2b2334;
+  --color-base-content: #f6eff2;
+  --color-primary: #f43f5e;
+  --color-primary-content: #12080d;
+  --color-secondary: #fdd8d6;
+  --color-secondary-content: #1f1419;
+  --color-accent: #fb7185;
+  --color-accent-content: #12080d;
+  --color-neutral: #231c2c;
+  --color-neutral-content: #f6eff2;
+  --color-info: #38bdf8;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.swiper-button-next,
+.swiper-button-prev {
+  color: #fdd8d6 !important;
+}
+
+.swiper-pagination-bullet-active {
+  background: #f43f5e !important;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-document,
+  .printable-document * {
+    visibility: visible;
+  }
+  .printable-document {
+    position: fixed;
+    inset: 0;
+    background: #ffffff !important;
+    color: #181420 !important;
+    padding: 32px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
 }

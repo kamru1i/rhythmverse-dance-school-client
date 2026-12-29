@@ -1,24 +1,45 @@
-const MyEnrolledClassCard = ({ singleClass, index }) => {
-  const { name, image, email, price, date } = singleClass;
+import { Link } from "react-router-dom";
+import { FaAward, FaStar } from "react-icons/fa";
+
+const MyEnrolledClassCard = ({ singleClass, index, onOpenCertificate }) => {
+  const { name, image, price, date, classId } = singleClass;
 
   return (
     <tr>
       <th>{index + 1}</th>
       <td>
         <img
-          className="w-24 h-20 object-cover rounded-r-full rounded-b-full"
+          className="w-20 h-16 object-cover rounded-xl"
           src={image}
           alt={name || "Enrolled class"}
         />
       </td>
-      <td>{name}</td>
-      <td>{email}</td>
+      <td className="font-semibold">{name}</td>
       <td>${Number(price) || 0}</td>
-      <td>{date}</td>
+      <td className="text-xs lg:text-sm">{date}</td>
       <td>
         <span className="badge badge-success text-white font-semibold">
-          Successful
+          Enrolled
         </span>
+      </td>
+      <td>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenCertificate?.(singleClass)}
+            className="btn btn-xs btn-primary rounded-full gap-1"
+          >
+            <FaAward /> Certificate
+          </button>
+          {classId && (
+            <Link
+              to={`/classes/${classId}`}
+              className="btn btn-xs btn-outline rounded-full gap-1"
+            >
+              <FaStar /> Review
+            </Link>
+          )}
+        </div>
       </td>
     </tr>
   );

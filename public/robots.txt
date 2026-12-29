@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rhythmverse-dance-school.web.app/sitemap.xml

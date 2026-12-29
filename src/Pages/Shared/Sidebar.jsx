@@ -1,16 +1,33 @@
+import { useContext } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { TiArrowBackOutline } from "react-icons/ti";
-import { FaBook, FaBookMedical, FaDollarSign, FaUsers } from "react-icons/fa";
+import {
+  FaBook,
+  FaBookMedical,
+  FaChartBar,
+  FaDollarSign,
+  FaHeart,
+  FaMoon,
+  FaSun,
+  FaUsers,
+} from "react-icons/fa";
+import { AuthContext } from "../../provider/AuthProvider";
 import useAdmin from "../../hooks/useAdmin";
 import useInstructor from "../../hooks/useInstructor";
+import avatarImg from "../../assets/avatar-login.png";
 
 const Sidebar = () => {
+  const { user, dark, setDark } = useContext(AuthContext);
   const [isAdmin] = useAdmin();
   const [isInstructor] = useInstructor();
 
+  const roleLabel = isAdmin ? "Admin" : isInstructor ? "Instructor" : "Student";
+
   const linkClass = ({ isActive }) =>
-    `text-lg font-semibold flex items-center gap-2 py-2 px-3 rounded transition hover:bg-black/10 ${
-      isActive ? "bg-black/10 underline" : ""
+    `text-sm font-semibold flex items-center gap-3 py-2.5 px-4 rounded-xl transition ${
+      isActive
+        ? "bg-primary text-primary-content shadow-sm"
+        : "hover:bg-base-200"
     }`;
 
   return (
@@ -20,57 +37,109 @@ const Sidebar = () => {
         aria-label="Close sidebar"
         className="drawer-overlay"
       />
-      <aside className="menu w-64 lg:w-72 min-h-full bg-[#FDD8D6] text-gray-900 p-6 flex flex-col justify-between">
+      <aside className="w-72 min-h-full bg-base-100 border-r border-base-300 p-6 flex flex-col justify-between">
         <div>
-          {isAdmin ? (
-            <>
-              <h3 className="text-2xl font-bold mb-8">Admin Panel</h3>
-              <nav className="flex flex-col gap-2">
+          <Link to="/" className="flex flex-col leading-none mb-6">
+            <span className="font-display font-extrabold text-2xl text-primary">
+              RhythmVerse
+            </span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.28em] opacity-60 mt-1">
+              Studio Portal
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-base-200/80 mb-6">
+            <img
+              referrerPolicy="no-referrer"
+              src={user?.photoURL || avatarImg}
+              alt={user?.displayName || "User"}
+              className="w-11 h-11 rounded-full object-cover ring-2 ring-primary/30"
+            />
+            <div className="min-w-0">
+              <p className="font-bold text-sm truncate">
+                {user?.displayName || "Dancer"}
+              </p>
+              <span className="badge badge-secondary badge-xs font-semibold">
+                {roleLabel}
+              </span>
+            </div>
+          </div>
+
+          <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-50 mb-3 px-2">
+            {roleLabel} Workspace
+          </p>
+
+          <nav className="flex flex-col gap-1.5">
+            {isAdmin ? (
+              <>
+                <NavLink to="/dashboard/adminOverview" className={linkClass}>
+                  <FaChartBar /> Analytics Overview
+                </NavLink>
                 <NavLink to="/dashboard/manageClasses" className={linkClass}>
                   <FaBook /> Manage Classes
                 </NavLink>
                 <NavLink to="/dashboard/manageUsers" className={linkClass}>
                   <FaUsers /> Manage Users
                 </NavLink>
-              </nav>
-            </>
-          ) : isInstructor ? (
-            <>
-              <h3 className="text-2xl font-bold mb-8">Instructor Panel</h3>
-              <nav className="flex flex-col gap-2">
+              </>
+            ) : isInstructor ? (
+              <>
+                <NavLink
+                  to="/dashboard/instructorOverview"
+                  className={linkClass}
+                >
+                  <FaChartBar /> Analytics Overview
+                </NavLink>
                 <NavLink to="/dashboard/addClass" className={linkClass}>
                   <FaBookMedical /> Add a Class
                 </NavLink>
                 <NavLink to="/dashboard/myClasses" className={linkClass}>
                   <FaBook /> My Classes
                 </NavLink>
-              </nav>
-            </>
-          ) : (
-            <>
-              <h3 className="text-2xl font-bold mb-8">Student&apos;s Panel</h3>
-              <nav className="flex flex-col gap-2">
+              </>
+            ) : (
+              <>
                 <NavLink to="/dashboard/mySelectedClass" className={linkClass}>
                   <FaBook /> Selected Classes
                 </NavLink>
                 <NavLink to="/dashboard/myEnrolledClass" className={linkClass}>
                   <FaBookMedical /> Enrolled Classes
                 </NavLink>
+                <NavLink to="/dashboard/wishlist" className={linkClass}>
+                  <FaHeart /> Saved Wishlist
+                </NavLink>
                 <NavLink to="/dashboard/paymentHistory" className={linkClass}>
                   <FaDollarSign /> Payment History
                 </NavLink>
-              </nav>
-            </>
-          )}
+              </>
+            )}
+          </nav>
         </div>
 
-        <Link
-          to="/"
-          className="text-lg font-semibold inline-flex gap-2 items-center justify-center px-4 py-2 border border-gray-900 rounded transition hover:bg-black/10 mt-8"
-        >
-          <TiArrowBackOutline />
-          Back to Home
-        </Link>
+        <div className="space-y-3 pt-8 border-t border-base-300 mt-8">
+          <button
+            type="button"
+            onClick={() => setDark((prev) => !prev)}
+            className="btn btn-ghost btn-sm w-full justify-start gap-2"
+          >
+            {dark ? (
+              <>
+                <FaSun className="text-amber-400" /> Light Mode
+              </>
+            ) : (
+              <>
+                <FaMoon /> Dark Mode
+              </>
+            )}
+          </button>
+          <Link
+            to="/"
+            className="btn btn-outline btn-sm w-full justify-center gap-2 rounded-xl"
+          >
+            <TiArrowBackOutline />
+            Back to Studio Home
+          </Link>
+        </div>
       </aside>
     </div>
   );

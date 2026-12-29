@@ -15,10 +15,10 @@ const DashboardRedirect = () => {
   }
 
   if (isAdmin) {
-    return <Navigate to="/dashboard/manageClasses" replace />;
+    return <Navigate to="/dashboard/adminOverview" replace />;
   }
   if (isInstructor) {
-    return <Navigate to="/dashboard/myClasses" replace />;
+    return <Navigate to="/dashboard/instructorOverview" replace />;
   }
   return <Navigate to="/dashboard/mySelectedClass" replace />;
 };

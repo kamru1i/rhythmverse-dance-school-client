@@ -1,60 +1,86 @@
+import { Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import Main from "../Layouts/Main";
-import Home from "../Pages/Home/Home";
-import Error from "../Pages/Error/Error";
-import Login from "../Pages/Login/Login";
-import Register from "../Pages/Login/Register";
-import Instructors from "../Pages/Instructors/Instructors";
-import Classes from "../Pages/Classes/Classes";
-import Dashboard from "../Pages/Shared/Dashboard";
-import MySelectedClass from "../Pages/StudentDashboard/MySelectedClass";
-import MyEnrolledClass from "../Pages/StudentDashboard/MyEnrolledClass";
-import PaymentHistory from "../Pages/StudentDashboard/PaymentHistory";
 import PrivateRoute from "./PrivateRoute";
 import AdminRoute from "./AdminRoute";
 import InstructorRoute from "./InstructorRoute";
 import DashboardRedirect from "./DashboardRedirect";
-import Payment from "../Pages/StudentDashboard/Payment";
-import AddClass from "../Pages/InstructorDashboard/AddClass";
-import MyClasses from "../Pages/InstructorDashboard/MyClasses";
-import UpdateMyClasses from "../components/MyClassesCard/UpdateMyClasses";
-import ManageClasses from "../Pages/AdminDashboard/ManageClasses";
-import ManageUsers from "../Pages/AdminDashboard/ManageUsers";
+import { PageSkeleton } from "../components/Skeletons/Skeletons";
+import {
+  Home,
+  Classes,
+  ClassDetails,
+  Instructors,
+  InstructorProfile,
+  Schedule,
+  Login,
+  Register,
+  ErrorPage,
+  Dashboard,
+  MySelectedClass,
+  MyEnrolledClass,
+  Wishlist,
+  Payment,
+  PaymentHistory,
+  InstructorOverview,
+  AddClass,
+  MyClasses,
+  UpdateMyClasses,
+  AdminOverview,
+  ManageClasses,
+  ManageUsers,
+} from "./lazyPages";
+
+const withSuspense = (node) => (
+  <Suspense fallback={<PageSkeleton />}>{node}</Suspense>
+);
 
 const router = createBrowserRouter([
   {
     path: "/",
-    errorElement: <Error />,
+    errorElement: withSuspense(<ErrorPage />),
     element: <Main />,
     children: [
       {
         path: "/",
-        element: <Home />,
+        element: withSuspense(<Home />),
       },
       {
         path: "/classes",
-        element: <Classes />,
+        element: withSuspense(<Classes />),
+      },
+      {
+        path: "/classes/:id",
+        element: withSuspense(<ClassDetails />),
       },
       {
         path: "/instructors",
-        element: <Instructors />,
+        element: withSuspense(<Instructors />),
+      },
+      {
+        path: "/instructors/:email",
+        element: withSuspense(<InstructorProfile />),
+      },
+      {
+        path: "/schedule",
+        element: withSuspense(<Schedule />),
       },
     ],
   },
   {
     path: "/login",
-    element: <Login />,
+    element: withSuspense(<Login />),
   },
   {
     path: "/register",
-    element: <Register />,
+    element: withSuspense(<Register />),
   },
   {
     path: "/dashboard",
-    errorElement: <Error />,
+    errorElement: withSuspense(<ErrorPage />),
     element: (
       <PrivateRoute>
-        <Dashboard />
+        {withSuspense(<Dashboard />)}
       </PrivateRoute>
     ),
     children: [
@@ -64,25 +90,37 @@ const router = createBrowserRouter([
       },
       {
         path: "mySelectedClass",
-        element: <MySelectedClass />,
+        element: withSuspense(<MySelectedClass />),
       },
       {
         path: "myEnrolledClass",
-        element: <MyEnrolledClass />,
+        element: withSuspense(<MyEnrolledClass />),
+      },
+      {
+        path: "wishlist",
+        element: withSuspense(<Wishlist />),
       },
       {
         path: "payment/:id",
-        element: <Payment />,
+        element: withSuspense(<Payment />),
       },
       {
         path: "paymentHistory",
-        element: <PaymentHistory />,
+        element: withSuspense(<PaymentHistory />),
+      },
+      {
+        path: "instructorOverview",
+        element: (
+          <InstructorRoute>
+            {withSuspense(<InstructorOverview />)}
+          </InstructorRoute>
+        ),
       },
       {
         path: "addClass",
         element: (
           <InstructorRoute>
-            <AddClass />
+            {withSuspense(<AddClass />)}
           </InstructorRoute>
         ),
       },
@@ -90,7 +128,7 @@ const router = createBrowserRouter([
         path: "myClasses",
         element: (
           <InstructorRoute>
-            <MyClasses />
+            {withSuspense(<MyClasses />)}
           </InstructorRoute>
         ),
       },
@@ -98,15 +136,23 @@ const router = createBrowserRouter([
         path: "updateClass/:id",
         element: (
           <InstructorRoute>
-            <UpdateMyClasses />
+            {withSuspense(<UpdateMyClasses />)}
           </InstructorRoute>
+        ),
+      },
+      {
+        path: "adminOverview",
+        element: (
+          <AdminRoute>
+            {withSuspense(<AdminOverview />)}
+          </AdminRoute>
         ),
       },
       {
         path: "manageClasses",
         element: (
           <AdminRoute>
-            <ManageClasses />
+            {withSuspense(<ManageClasses />)}
           </AdminRoute>
         ),
       },
@@ -114,7 +160,7 @@ const router = createBrowserRouter([
         path: "manageUsers",
         element: (
           <AdminRoute>
-            <ManageUsers />
+            {withSuspense(<ManageUsers />)}
           </AdminRoute>
         ),
       },

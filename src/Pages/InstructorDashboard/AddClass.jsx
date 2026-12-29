@@ -1,11 +1,74 @@
 import { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import Swal from "sweetalert2";
 import { TbFidgetSpinner } from "react-icons/tb";
+import { FaCloudUploadAlt, FaLink } from "react-icons/fa";
 import { AuthContext } from "../../provider/AuthProvider";
+import { storage } from "../../firebase/firebase.config";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 
 const imageHostingToken = import.meta.env.VITE_Image_Upload_Token;
+
+const PRESET_IMAGES = [
+  { label: "Ballet", url: "https://i.ibb.co/kyCZfLr/ballet-dance.jpg" },
+  { label: "Hip-Hop", url: "https://i.ibb.co/P50T4yv/hip-hop-dance.jpg" },
+  { label: "Contemporary", url: "https://i.ibb.co/MM46sW5/Contemporary-dance.jpg" },
+  { label: "Latin", url: "https://i.ibb.co/0tgTsYh/latin-dance.jpg" },
+  { label: "Jazz", url: "https://i.ibb.co/dkXgX2s/jaaz-dance.jpg" },
+];
+
+const CATEGORIES = [
+  "Ballet",
+  "Hip-Hop",
+  "Contemporary",
+  "Contemporary Fusion",
+  "Jazz",
+  "Latin",
+  "Ballroom",
+  "Tap",
+  "Street / Urban",
+  "Folk & Cultural",
+  "Musical Theater",
+];
+
+async function uploadCoverImage({ uploadMode, imageUrl, selectedFile }) {
+  if (uploadMode === "url") {
+    if (!/^https?:\/\//i.test(imageUrl.trim())) {
+      throw new Error("Please enter a valid http(s) image URL.");
+    }
+    return imageUrl.trim();
+  }
+
+  if (!selectedFile) {
+    throw new Error("Please choose an image file to upload.");
+  }
+
+  if (uploadMode === "firebase") {
+    const safeName = `${Date.now()}-${selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const storageRef = ref(storage, `classes/${safeName}`);
+    await uploadBytes(storageRef, selectedFile);
+    return getDownloadURL(storageRef);
+  }
+
+  if (!imageHostingToken) {
+    throw new Error(
+      "ImgBB API key is not configured. Please use Direct URL or Firebase Storage upload."
+    );
+  }
+
+  const formData = new FormData();
+  formData.append("image", selectedFile);
+  const uploadRes = await fetch(
+    `https://api.imgbb.com/1/upload?key=${imageHostingToken}`,
+    { method: "POST", body: formData }
+  );
+  const imageData = await uploadRes.json();
+  if (!uploadRes.ok || !imageData?.success || !imageData?.data?.display_url) {
+    throw new Error(imageData?.error?.message || "ImgBB upload failed");
+  }
+  return imageData.data.display_url;
+}
 
 const AddClass = () => {
   const { user } = useContext(AuthContext);
@@ -13,51 +76,37 @@ const AddClass = () => {
   const { register, handleSubmit, reset } = useForm();
   const [isLoading, setIsLoading] = useState(false);
 
+  const [uploadMode, setUploadMode] = useState("url"); // "url" | "firebase" | "imgbb"
+  const [imageUrl, setImageUrl] = useState(PRESET_IMAGES[0].url);
+  const [selectedFile, setSelectedFile] = useState(null);
+
   const onSubmit = async (data) => {
-    if (!imageHostingToken) {
-      Swal.fire({
-        icon: "warning",
-        title: "Image upload not configured",
-        text: "VITE_Image_Upload_Token is missing in environment configuration.",
-      });
-      return;
-    }
-
-    const file = data.image?.[0];
-    if (!file) {
-      Swal.fire({
-        icon: "error",
-        title: "Please select a class image",
-      });
-      return;
-    }
-
     setIsLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const uploadRes = await fetch(
-        `https://api.imgbb.com/1/upload?key=${imageHostingToken}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-      const imageData = await uploadRes.json();
-
-      if (!uploadRes.ok || !imageData?.success || !imageData?.data?.display_url) {
-        throw new Error(imageData?.error?.message || "Image upload failed");
-      }
-
+      const resolvedUrl = await uploadCoverImage({
+        uploadMode,
+        imageUrl,
+        selectedFile,
+      });
       const classData = {
         title: data.title.trim(),
-        image: imageData.data.display_url,
+        image: resolvedUrl,
         seats: Number(data.seats),
         price: Number(data.price),
+        category: data.category,
+        level: data.level,
+        duration: data.duration,
+        studioRoom: data.studioRoom,
+        schedule: [
+          {
+            day: data.day,
+            startTime: data.startTime,
+            endTime: data.endTime,
+          },
+        ],
         details: data.details.trim(),
         instructor: {
-          name: user?.displayName || data.name,
+          name: user?.displayName || "Instructor",
           email: user?.email,
           image: user?.photoURL || "",
         },
@@ -66,12 +115,13 @@ const AddClass = () => {
       const res = await axiosSecure.post("/classes", classData);
       if (res.data?.insertedId) {
         reset();
+        setSelectedFile(null);
         Swal.fire({
           position: "top-end",
           icon: "success",
-          title: "Class submitted for approval",
+          title: "Class submitted for admin approval",
           showConfirmButton: false,
-          timer: 1500,
+          timer: 1600,
         });
       }
     } catch (err) {
@@ -89,102 +139,247 @@ const AddClass = () => {
   };
 
   return (
-    <div className="px-2 lg:px-10 pb-24">
-      <h2 className="text-2xl font-bold text-center mt-6">Add A Class</h2>
+    <div className="max-w-4xl mx-auto pb-16 space-y-6">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+          Instructor Studio
+        </p>
+        <h1 className="font-display text-3xl font-bold mt-1">
+          Create a New Dance Class
+        </h1>
+      </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-10 space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <label className="text-lg font-semibold flex flex-col gap-2">
-            Class Name
-            <input
-              {...register("title", { required: true, minLength: 2 })}
-              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
-              type="text"
-              placeholder="class name"
-            />
-          </label>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="card bg-base-100 border border-base-300 shadow-sm p-6 lg:p-8 space-y-6"
+      >
+        {/* Image Uploader Mode Tabs */}
+        <div className="space-y-3">
+          <p className="text-sm font-bold">Class Cover Image</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setUploadMode("url")}
+              className={`btn btn-sm rounded-full gap-2 ${
+                uploadMode === "url" ? "btn-primary" : "btn-outline"
+              }`}
+            >
+              <FaLink /> Direct URL / Presets
+            </button>
+            <button
+              type="button"
+              onClick={() => setUploadMode("firebase")}
+              className={`btn btn-sm rounded-full gap-2 ${
+                uploadMode === "firebase" ? "btn-primary" : "btn-outline"
+              }`}
+            >
+              <FaCloudUploadAlt /> Firebase Storage Upload
+            </button>
+            {imageHostingToken && (
+              <button
+                type="button"
+                onClick={() => setUploadMode("imgbb")}
+                className={`btn btn-sm rounded-full gap-2 ${
+                  uploadMode === "imgbb" ? "btn-primary" : "btn-outline"
+                }`}
+              >
+                ImgBB Upload
+              </button>
+            )}
+          </div>
 
-          <label className="text-lg font-semibold flex flex-col gap-2">
-            Add Image
+          {uploadMode === "url" ? (
+            <div className="space-y-3">
+              <input
+                type="url"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://..."
+                className="input input-bordered w-full rounded-xl"
+              />
+              <div className="flex flex-wrap gap-2 items-center">
+                <span className="text-xs opacity-60 font-semibold">
+                  Quick presets:
+                </span>
+                {PRESET_IMAGES.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setImageUrl(p.url)}
+                    className="badge badge-outline cursor-pointer hover:badge-primary p-2.5"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              {/^https?:\/\//i.test(imageUrl) && (
+                <img
+                  src={imageUrl}
+                  alt="Cover preview"
+                  className="h-44 w-full sm:w-80 object-cover rounded-xl border border-base-300"
+                />
+              )}
+            </div>
+          ) : (
             <input
-              {...register("image", { required: true })}
-              className="file-input file-input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="file"
               accept="image/*"
+              onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+              className="file-input file-input-bordered w-full rounded-xl"
+            />
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Class Name*
+            <input
+              {...register("title", { required: true, minLength: 2 })}
+              className="input input-bordered rounded-xl w-full"
+              placeholder="e.g., Contemporary Floorwork Intensive"
+            />
+          </label>
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Dance Style / Category*
+            <select
+              {...register("category", { required: true })}
+              className="select select-bordered rounded-xl w-full"
+              defaultValue="Contemporary"
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Skill Level*
+            <select
+              {...register("level", { required: true })}
+              className="select select-bordered rounded-xl w-full"
+              defaultValue="All Levels"
+            >
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+              <option value="All Levels">All Levels</option>
+            </select>
+          </label>
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Course Duration*
+            <input
+              {...register("duration", { required: true })}
+              defaultValue="8 Weeks"
+              className="input input-bordered rounded-xl w-full"
+            />
+          </label>
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Studio Room*
+            <select
+              {...register("studioRoom", { required: true })}
+              className="select select-bordered rounded-xl w-full"
+              defaultValue="Studio A — Grand Hall"
+            >
+              <option value="Studio A — Grand Hall">Studio A — Grand Hall</option>
+              <option value="Studio B — Rhythm Loft">Studio B — Rhythm Loft</option>
+              <option value="Studio C — Mirrors Room">Studio C — Mirrors Room</option>
+              <option value="Studio D — Stage Lab">Studio D — Stage Lab</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Weekly Day*
+            <select
+              {...register("day", { required: true })}
+              defaultValue="Wednesday"
+              className="select select-bordered rounded-xl w-full"
+            >
+              {[
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+              ].map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Start Time*
+            <input
+              type="time"
+              defaultValue="18:00"
+              {...register("startTime", { required: true })}
+              className="input input-bordered rounded-xl w-full"
+            />
+          </label>
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            End Time*
+            <input
+              type="time"
+              defaultValue="19:30"
+              {...register("endTime", { required: true })}
+              className="input input-bordered rounded-xl w-full"
             />
           </label>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <label className="text-lg font-semibold flex flex-col gap-2">
-            Instructor Name
-            <input
-              readOnly
-              value={user?.displayName || ""}
-              {...register("name")}
-              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full opacity-80"
-              type="text"
-            />
-          </label>
-
-          <label className="text-lg font-semibold flex flex-col gap-2">
-            Instructor Email
-            <input
-              readOnly
-              value={user?.email || ""}
-              {...register("email")}
-              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full opacity-80"
-              type="email"
-            />
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <label className="text-lg font-semibold flex flex-col gap-2">
-            Available Seats
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Available Seats*
             <input
               {...register("seats", { required: true, min: 1, max: 1000 })}
-              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="number"
               min="1"
               max="1000"
-              placeholder="available seats"
+              defaultValue={25}
+              className="input input-bordered rounded-xl w-full"
             />
           </label>
-
-          <label className="text-lg font-semibold flex flex-col gap-2">
-            Price ($)
+          <label className="text-sm font-semibold flex flex-col gap-1.5">
+            Tuition Price ($)*
             <input
               {...register("price", { required: true, min: 0 })}
-              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="number"
               min="0"
               step="0.01"
-              placeholder="price"
+              defaultValue={180}
+              className="input input-bordered rounded-xl w-full"
             />
           </label>
         </div>
 
-        <label className="text-lg font-semibold flex flex-col gap-2">
-          Class Details
+        <label className="text-sm font-semibold flex flex-col gap-1.5">
+          Class Details &amp; Objectives*
           <textarea
-            className="textarea textarea-bordered border-2 border-[#FDD8D6] rounded w-full"
             {...register("details", { required: true, minLength: 10 })}
-            rows="5"
-            placeholder="Describe the dance style, level, and what students will learn..."
+            rows="4"
+            placeholder="Describe technique focus, music style, and expected outcomes..."
+            className="textarea textarea-bordered rounded-xl w-full"
           />
         </label>
 
-        <div>
+        <div className="flex justify-end">
           <button
             disabled={isLoading}
-            className="px-6 py-3 bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] text-lg font-semibold rounded-full cursor-pointer transition"
             type="submit"
+            className="btn btn-primary rounded-full px-10"
           >
             {isLoading ? (
-              <TbFidgetSpinner className="m-auto animate-spin" size={24} />
+              <TbFidgetSpinner className="animate-spin" size={22} />
             ) : (
-              "Submit"
+              "Submit for Approval"
             )}
           </button>
         </div>
