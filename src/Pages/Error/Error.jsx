@@ -1,20 +1,19 @@
-import React from "react";
-import Lottie from "lottie-react";
-import image from "../../assets/404-error.json";
+import { LottieLight } from "lottie-react";
 import { Link } from "react-router-dom";
+import image from "../../assets/404-error.json";
 
 const Error = () => {
   return (
-    <div className="relative">
-      <div className="absolute left-[703px] bottom-16 z-10">
+    <div className="relative min-h-screen bg-base-100">
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-12 z-10">
         <Link
           to="/"
-          className="bg-[#FDD8D6] hover:bg-[#DDDCDC] cursor-pointer transition-transform px-5 py-3 text-xl font-medium "
+          className="inline-block bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] cursor-pointer transition-transform hover:-translate-y-0.5 px-6 py-3 text-xl font-medium rounded"
         >
-          Go Back
+          Go Back Home
         </Link>
       </div>
-      <Lottie className="w-full h-[100vh]" animationData={image} loop={true} />
+      <LottieLight className="w-full h-[100vh]" src={image} autoplay loop />
     </div>
   );
 };

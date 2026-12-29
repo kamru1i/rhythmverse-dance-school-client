@@ -1,172 +1,153 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { FcGoogle } from "react-icons/fc";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { TbFidgetSpinner } from "react-icons/tb";
-import { AuthContext } from "../../provider/AuthProvider";
 import Swal from "sweetalert2";
 import axios from "axios";
 import { Helmet } from "react-helmet-async";
+import { AuthContext } from "../../provider/AuthProvider";
+import { API_BASE_URL } from "../../config/api";
 
 const Register = () => {
-  const {
-    user,
-    loading,
-    setLoading,
-    createUser,
-    updateUserProfile,
-    googleLogin,
-  } = useContext(AuthContext);
+  const { loading, setLoading, createUser, updateUserProfile, googleLogin } =
+    useContext(AuthContext);
   const [isShow, setIsShow] = useState(false);
   const [isShowAnother, setIsShowAnother] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
+  const from = location.state?.from?.pathname || "/";
   const {
     register,
     handleSubmit,
     formState: { errors },
-    reset,
   } = useForm();
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     setError("");
 
     if (data.password !== data.confirm) {
-      setError("Password mismatched please try again");
+      setError("Password mismatched, please try again");
+      return;
     }
 
-    createUser(data.email, data.password)
-      .then((result) => {
-        const loggedUser = result.user;
-        updateUserProfile(data.name, data.image)
-          .then(() => {
-            const saveUser = {
-              name: data.name,
-              email: data.email,
-              image: data.image,
-            };
-            axios
-              .put(`${import.meta.env.VITE_api_URL}/users`, saveUser)
-              .then((data) => {
-                if (
-                  data.data.modifiedCount > 0 ||
-                  data.data.upsertedCount > 0
-                ) {
-                  setLoading(false);
-                  Swal.fire({
-                    position: "top-end",
-                    icon: "success",
-                    title: "Registration Successful",
-                    showConfirmButton: false,
-                    timer: 1500,
-                  });
-                }
-                navigate(location.state?.from?.pathname || "/", {
-                  replace: true,
-                });
-              });
-          })
-          .catch((error) => {
-            setLoading(false);
-            console.log(error);
-          });
-      })
-      .catch((error) => {
-        setLoading(false);
-        console.log(error);
+    try {
+      const result = await createUser(data.email, data.password);
+      await updateUserProfile(data.name, data.image);
+      const token = await result.user.getIdToken();
+      await axios.put(
+        `${API_BASE_URL}/users`,
+        {
+          name: data.name,
+          email: data.email,
+          image: data.image,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setLoading(false);
+      Swal.fire({
+        position: "top-end",
+        icon: "success",
+        title: "Registration Successful",
+        showConfirmButton: false,
+        timer: 1500,
       });
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err?.message || "Registration failed. Please try again.");
+      setLoading(false);
+    }
   };
 
-  const handleGoogleLogin = () => {
-    googleLogin()
-      .then((result) => {
-        const loggedUser = result.user;
-        const saveUser = {
-          name: loggedUser?.displayName,
+  const handleGoogleLogin = async () => {
+    setError("");
+    try {
+      const result = await googleLogin();
+      const loggedUser = result.user;
+      const token = await loggedUser.getIdToken();
+      await axios.put(
+        `${API_BASE_URL}/users`,
+        {
+          name: loggedUser?.displayName || "Student",
           email: loggedUser?.email,
-          image: loggedUser?.photoURL,
-        };
-        console.log(saveUser);
-        axios
-          .put(`${import.meta.env.VITE_api_URL}/users`, saveUser)
-          .then((data) => {
-            console.log(data.data);
-            if (data.data.modifiedCount > 0 || data.data.upsertedCount > 0) {
-              setLoading(false);
-              Swal.fire({
-                position: "top-end",
-                icon: "success",
-                title: "Registration Successful",
-                showConfirmButton: false,
-                timer: 1500,
-              });
-            }
-          });
-        navigate(location.state?.from?.pathname || "/", {
-          replace: true,
-        });
-      })
-      .catch((error) => {
-        setLoading(false);
-        console.log(error);
+          image: loggedUser?.photoURL || "",
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setLoading(false);
+      Swal.fire({
+        position: "top-end",
+        icon: "success",
+        title: "Registration Successful",
+        showConfirmButton: false,
+        timer: 1500,
       });
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err?.message || "Google sign-in failed. Please try again.");
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="flex justify-center items-center p-3 lg:p-6 min-h-screen">
+    <div className="flex justify-center items-center p-3 lg:p-6 min-h-screen bg-base-100 text-base-content">
       <Helmet>
         <title>RhythmVerse | Register</title>
       </Helmet>
-      <div className="card border border-[#FDD8D6] p-12 w-5/6 lg:w-1/3">
+      <div className="card border border-[#FDD8D6] bg-base-100 p-8 lg:p-12 w-full max-w-md shadow-lg">
         <h2 className="text-center font-extrabold text-3xl mb-10">
           Please Register
         </h2>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <label className="text-lg font-semibold flex flex-col gap-y-2">
             Name*
             <input
-              className="border-2 border-[#FDD8D6]  rounded-full p-3"
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="text"
-              name="name"
               {...register("name", { required: true })}
               placeholder="name"
             />
-            {errors.name && <p className="text-red-600">Name is required*</p>}
+            {errors.name && (
+              <p className="text-error text-sm">Name is required*</p>
+            )}
           </label>
           <label className="text-lg font-semibold flex flex-col gap-y-2">
             PhotoURL*
             <input
-              className="border-2 border-[#FDD8D6]  rounded-full p-3"
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="url"
-              name="image"
               {...register("image", { required: true })}
               placeholder="photoURL"
             />
             {errors.image && (
-              <p className="text-red-600">Enter your image URL*</p>
+              <p className="text-error text-sm">Enter your image URL*</p>
             )}
           </label>
 
           <label className="text-lg font-semibold flex flex-col gap-y-2">
             Email*
             <input
-              className="border-2 border-[#FDD8D6]  rounded-full p-3"
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="email"
-              name="email"
               {...register("email", { required: true })}
               placeholder="email"
             />
-            {errors.email && <p className="text-red-600">Enter valid email*</p>}
+            {errors.email && (
+              <p className="text-error text-sm">Enter valid email*</p>
+            )}
           </label>
 
           <label className="relative text-lg font-semibold flex flex-col gap-y-2">
             Password*
             <input
-              className="border-2 border-[#FDD8D6]  rounded-full p-3"
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full pr-12"
               type={isShow ? "text" : "password"}
-              name="password"
               {...register("password", {
                 required: true,
                 minLength: 6,
@@ -175,63 +156,63 @@ const Register = () => {
               })}
               placeholder="password"
             />
-            {isShow ? (
-              <FaEyeSlash
-                onClick={() => setIsShow(false)}
-                className="absolute top-14 right-6 cursor-pointer"
-              />
-            ) : (
-              <FaEye
-                onClick={() => setIsShow(true)}
-                className="absolute top-14 right-6 cursor-pointer"
-              />
-            )}
+            <button
+              type="button"
+              aria-label={isShow ? "Hide password" : "Show password"}
+              onClick={() => setIsShow((prev) => !prev)}
+              className="absolute top-[3.1rem] right-4 cursor-pointer opacity-80"
+            >
+              {isShow ? <FaEyeSlash /> : <FaEye />}
+            </button>
             {errors.password?.type === "required" && (
-              <p className="text-red-600">Password is required*</p>
+              <p className="text-error text-sm">Password is required*</p>
             )}
             {errors.password?.type === "minLength" && (
-              <p className="text-red-600">Password must be 6 characters*</p>
+              <p className="text-error text-sm">
+                Password must be at least 6 characters*
+              </p>
             )}
             {errors.password?.type === "maxLength" && (
-              <p className="text-red-600">
+              <p className="text-error text-sm">
                 Password must be less than 20 characters*
               </p>
             )}
             {errors.password?.type === "pattern" && (
-              <p className="text-red-600">
-                Password must have one uppercase, one lowercase, number &
-                special character characters*
+              <p className="text-error text-sm">
+                Password must have uppercase, lowercase, number &amp; special
+                character (!@#$&amp;*)*
               </p>
             )}
           </label>
+
           <label className="relative text-lg font-semibold flex flex-col gap-y-2">
             Confirm Password*
             <input
-              className="border-2 border-[#FDD8D6]  rounded-full p-3"
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full pr-12"
               type={isShowAnother ? "text" : "password"}
-              name="confirm"
               {...register("confirm", { required: true })}
               placeholder="confirm password"
             />
-            {isShowAnother ? (
-              <FaEyeSlash
-                onClick={() => setIsShowAnother(false)}
-                className="absolute top-14 right-6 cursor-pointer"
-              />
-            ) : (
-              <FaEye
-                onClick={() => setIsShowAnother(true)}
-                className="absolute top-14 right-6 cursor-pointer"
-              />
-            )}
+            <button
+              type="button"
+              aria-label={isShowAnother ? "Hide password" : "Show password"}
+              onClick={() => setIsShowAnother((prev) => !prev)}
+              className="absolute top-[3.1rem] right-4 cursor-pointer opacity-80"
+            >
+              {isShowAnother ? <FaEyeSlash /> : <FaEye />}
+            </button>
             {errors.confirm && (
-              <p className="text-red-600">Confirm password is required*</p>
+              <p className="text-error text-sm">
+                Confirm password is required*
+              </p>
             )}
-            {error && <p className="text-red-600">{error}*</p>}
           </label>
 
+          {error && <p className="text-error text-sm">{error}</p>}
+
           <button
-            className="w-full bg-[#FDD8D6] hover:bg-[#DDDCDC] hover:border hover:border-[#FDD8D6] py-3 text-lg font-semibold rounded-full cursor-pointer"
+            disabled={loading}
+            className="w-full bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] py-3 text-lg font-semibold rounded-full cursor-pointer transition"
             type="submit"
           >
             {loading ? (
@@ -241,22 +222,22 @@ const Register = () => {
             )}
           </button>
         </form>
-        <p className="my-6">
+        <p className="my-6 text-center">
           Already registered? Please{" "}
-          <Link className="underline" to="/login">
+          <Link className="underline font-semibold" to="/login">
             Login
           </Link>
         </p>
 
-        <div
+        <button
+          type="button"
+          disabled={loading}
           onClick={handleGoogleLogin}
-          className="inline-flex items-center justify-center gap-2 w-2/3 mx-auto bg-[#FDD8D6] hover:bg-[#DDDCDC] cursor-pointer rounded-full"
+          className="inline-flex items-center justify-center gap-2 w-full bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] cursor-pointer rounded-full py-3 text-lg font-semibold transition"
         >
           <FcGoogle size={24} />
-          <button className="text-xl font-semibold py-3">
-            Continue with Google
-          </button>
-        </div>
+          Continue with Google
+        </button>
       </div>
     </div>
   );

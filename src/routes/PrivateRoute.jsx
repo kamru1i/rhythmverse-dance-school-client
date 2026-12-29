@@ -1,14 +1,14 @@
-import React, { useContext } from "react";
-import { AuthContext } from "../provider/AuthProvider";
+import { useContext } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useSpring, animated } from "@react-spring/web";
+import { AuthContext } from "../provider/AuthProvider";
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
   const location = useLocation();
   const springs = useSpring({
     from: { background: "#ff6d6d", y: -40, x: 0 },
-    to: async (next, cancel) => {
+    to: async (next) => {
       await next({ x: 80, background: "#fff59a" });
       await next({ y: 40, background: "#88DFAB" });
       await next({ x: 0, background: "#569AFF" });

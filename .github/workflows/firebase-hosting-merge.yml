@@ -1,0 +1,49 @@
+name: Deploy to Firebase Hosting on merge
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_apiKey: ${{ secrets.VITE_APIKEY }}
+          VITE_authDomain: ${{ secrets.VITE_AUTHDOMAIN }}
+          VITE_projectId: ${{ secrets.VITE_PROJECTID }}
+          VITE_storageBucket: ${{ secrets.VITE_STORAGEBUCKET }}
+          VITE_messagingSenderId: ${{ secrets.VITE_MESSAGINGSENDERID }}
+          VITE_appId: ${{ secrets.VITE_APPID }}
+          VITE_api_URL: ${{ secrets.VITE_API_URL }}
+          VITE_Payment_Gateway_PK: ${{ secrets.VITE_PAYMENT_GATEWAY_PK }}
+          VITE_Image_Upload_Token: ${{ secrets.VITE_IMAGE_UPLOAD_TOKEN }}
+      - name: Check Firebase service account secret
+        id: check_secret
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_RHYTHMVERSE_DANCE_SCHOOL }}
+        run: |
+          if [ -n "$SA" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::FIREBASE_SERVICE_ACCOUNT_RHYTHMVERSE_DANCE_SCHOOL secret is not configured. Skipping Firebase Hosting deploy."
+          fi
+      - name: Deploy to Firebase Hosting
+        if: steps.check_secret.outputs.configured == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_RHYTHMVERSE_DANCE_SCHOOL }}
+          channelId: live
+          projectId: rhythmverse-dance-school

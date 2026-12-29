@@ -1,171 +1,184 @@
-import React, { useContext, useState } from "react";
-import { AuthContext } from "../../provider/AuthProvider";
+import { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Swal from "sweetalert2";
 import { TbFidgetSpinner } from "react-icons/tb";
+import { AuthContext } from "../../provider/AuthProvider";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
 
-const image_hosting_token = import.meta.env.VITE_Image_Upload_Token;
+const imageHostingToken = import.meta.env.VITE_Image_Upload_Token;
 
 const AddClass = () => {
-  const image_hosting_url = `https://api.imgbb.com/1/upload?key=${image_hosting_token}`;
+  const { user } = useContext(AuthContext);
   const [axiosSecure] = useAxiosSecure();
   const { register, handleSubmit, reset } = useForm();
   const [isLoading, setIsLoading] = useState(false);
 
-  const onSubmit = (data) => {
-    setIsLoading(true);
-    console.log(data);
-    const formData = new FormData();
-    formData.append("image", data.image[0]);
-
-    fetch(image_hosting_url, {
-      method: "POST",
-      body: formData,
-    })
-      .then((res) => res.json())
-      .then((imageData) => {
-        console.log(imageData.data.display_url);
-        if (imageData.success) {
-          const image = imageData.data.display_url;
-          const classData = {
-            title: data.title,
-            image: image,
-            students: 0,
-            seats: data.seats,
-            price: data.price,
-            details: data.details,
-            status: "Pending",
-            instructor: {
-              name: data.name,
-              email: data.email,
-              image: user?.photoURL,
-            },
-          };
-          axiosSecure.post("/classes", classData).then((data) => {
-            console.log(data.data);
-            if (data.data.insertedId) {
-              reset();
-              Swal.fire({
-                position: "top-end",
-                icon: "success",
-                title: "Class added successfully",
-                showConfirmButton: false,
-                timer: 1500,
-              });
-              setIsLoading(false);
-            }
-          });
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-        setIsLoading(false);
+  const onSubmit = async (data) => {
+    if (!imageHostingToken) {
+      Swal.fire({
+        icon: "warning",
+        title: "Image upload not configured",
+        text: "VITE_Image_Upload_Token is missing in environment configuration.",
       });
+      return;
+    }
+
+    const file = data.image?.[0];
+    if (!file) {
+      Swal.fire({
+        icon: "error",
+        title: "Please select a class image",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const uploadRes = await fetch(
+        `https://api.imgbb.com/1/upload?key=${imageHostingToken}`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+      const imageData = await uploadRes.json();
+
+      if (!uploadRes.ok || !imageData?.success || !imageData?.data?.display_url) {
+        throw new Error(imageData?.error?.message || "Image upload failed");
+      }
+
+      const classData = {
+        title: data.title.trim(),
+        image: imageData.data.display_url,
+        seats: Number(data.seats),
+        price: Number(data.price),
+        details: data.details.trim(),
+        instructor: {
+          name: user?.displayName || data.name,
+          email: user?.email,
+          image: user?.photoURL || "",
+        },
+      };
+
+      const res = await axiosSecure.post("/classes", classData);
+      if (res.data?.insertedId) {
+        reset();
+        Swal.fire({
+          position: "top-end",
+          icon: "success",
+          title: "Class submitted for approval",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      }
+    } catch (err) {
+      Swal.fire({
+        icon: "error",
+        title: "Could not add class",
+        text:
+          err?.response?.data?.message ||
+          err?.message ||
+          "Please verify your input and try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const { user } = useContext(AuthContext);
   return (
-    <div className="px-10 pb-24">
+    <div className="px-2 lg:px-10 pb-24">
       <h2 className="text-2xl font-bold text-center mt-6">Add A Class</h2>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-10">
-        {/* Class name & image */}
-        <div className="flex items-center justify-between gap-6">
-          <label className="text-lg font-semibold w-full flex flex-col">
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-10 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <label className="text-lg font-semibold flex flex-col gap-2">
             Class Name
             <input
-              {...register("title", { required: true })}
-              className="border-2 border-[#FDD8D6] rounded-full p-3 mt-2"
+              {...register("title", { required: true, minLength: 2 })}
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="text"
-              name="title"
               placeholder="class name"
             />
           </label>
 
-          <label className="text-lg font-semibold w-full flex flex-col">
+          <label className="text-lg font-semibold flex flex-col gap-2">
             Add Image
             <input
               {...register("image", { required: true })}
-              className="border-2 border-[#FDD8D6] rounded-full p-3 mt-2"
+              className="file-input file-input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="file"
-              name="image"
-              placeholder="class name"
+              accept="image/*"
             />
           </label>
         </div>
 
-        {/* Instructor name & email */}
-        <div className="flex items-center justify-between gap-6 mt-6">
-          <label className="text-lg font-semibold w-full flex flex-col">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <label className="text-lg font-semibold flex flex-col gap-2">
             Instructor Name
             <input
               readOnly
-              value={user?.displayName}
+              value={user?.displayName || ""}
               {...register("name")}
-              className="border-2 border-[#FDD8D6] rounded-full p-3 mt-2"
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full opacity-80"
               type="text"
-              name="name"
-              placeholder="instructor name"
             />
           </label>
 
-          <label className="text-lg font-semibold w-full flex flex-col">
+          <label className="text-lg font-semibold flex flex-col gap-2">
             Instructor Email
             <input
               readOnly
-              value={user?.email}
+              value={user?.email || ""}
               {...register("email")}
-              className="border-2 border-[#FDD8D6] rounded-full p-3 mt-2"
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full opacity-80"
               type="email"
-              name="email"
-              placeholder="instructor email"
             />
           </label>
         </div>
 
-        {/* Seat and Price */}
-        <div className="flex items-center justify-between gap-6 mt-6">
-          <label className="text-lg font-semibold w-full flex flex-col">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <label className="text-lg font-semibold flex flex-col gap-2">
             Available Seats
             <input
-              {...register("seats", { required: true })}
-              className="border-2 border-[#FDD8D6] rounded-full p-3 mt-2"
+              {...register("seats", { required: true, min: 1, max: 1000 })}
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="number"
-              name="seats"
+              min="1"
+              max="1000"
               placeholder="available seats"
             />
           </label>
 
-          <label className="text-lg font-semibold w-full flex flex-col">
-            Price
+          <label className="text-lg font-semibold flex flex-col gap-2">
+            Price ($)
             <input
-              {...register("price", { required: true })}
-              className="border-2 border-[#FDD8D6] rounded-full p-3 mt-2"
+              {...register("price", { required: true, min: 0 })}
+              className="input input-bordered border-2 border-[#FDD8D6] rounded-full w-full"
               type="number"
-              name="price"
+              min="0"
+              step="0.01"
               placeholder="price"
             />
           </label>
         </div>
 
-        {/* Details */}
-        <div className="flex items-center justify-between gap-6 mt-6">
-          <label className="text-lg font-semibold w-full flex flex-col">
-            Class Details
-            <textarea
-              className="border-2 border-[#FDD8D6] rounded p-3 mt-2"
-              {...register("details", { required: true })}
-              name="details"
-              type="text"
-              cols="30"
-              rows="5"
-            ></textarea>
-          </label>
-        </div>
-        <div className="mt-6">
+        <label className="text-lg font-semibold flex flex-col gap-2">
+          Class Details
+          <textarea
+            className="textarea textarea-bordered border-2 border-[#FDD8D6] rounded w-full"
+            {...register("details", { required: true, minLength: 10 })}
+            rows="5"
+            placeholder="Describe the dance style, level, and what students will learn..."
+          />
+        </label>
+
+        <div>
           <button
-            className="px-5 py-3 bg-[#FDD8D6] hover:bg-[#DDDCDC] hover:border hover:border-[#FDD8D6] text-lg font-semibold rounded-full cursor-pointer"
+            disabled={isLoading}
+            className="px-6 py-3 bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] text-lg font-semibold rounded-full cursor-pointer transition"
             type="submit"
           >
             {isLoading ? (

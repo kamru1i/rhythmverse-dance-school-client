@@ -1,84 +1,83 @@
-import React, { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
-  getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   updateProfile,
 } from "firebase/auth";
-import app from "../firebase/firebase.config";
-import axios from "axios";
+import { auth } from "../firebase/firebase.config";
 
-export const AuthContext = createContext("");
-const auth = getAuth(app);
+// eslint-disable-next-line react-refresh/only-export-components
+export const AuthContext = createContext(null);
+
 const googleProvider = new GoogleAuthProvider();
+const THEME_STORAGE_KEY = "rhythmverse-theme";
 
 const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState("");
-  const [dark, setDark] = useState(false);
+  const [user, setUser] = useState(null);
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "dark";
+    } catch {
+      return false;
+    }
+  });
 
-  //   Create user account
+  useEffect(() => {
+    const theme = dark ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [dark]);
+
   const createUser = (email, password) => {
     setLoading(true);
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
-  //   update user account
-  const updateUserProfile = (name, photo) => {
-    setLoading(true);
-    return updateProfile(auth.currentUser, {
+  const updateUserProfile = async (name, photo) => {
+    if (!auth.currentUser) return undefined;
+    await updateProfile(auth.currentUser, {
       displayName: name,
       photoURL: photo,
     });
+    setUser({ ...auth.currentUser });
+    return undefined;
   };
 
-  //   Google login
   const googleLogin = () => {
     setLoading(true);
     return signInWithPopup(auth, googleProvider);
   };
 
-  //   User login
   const loginUser = (email, password) => {
     setLoading(true);
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  //   Logout user
-
   const logOut = () => {
     setLoading(true);
+    localStorage.removeItem("access-token");
     return signOut(auth);
   };
 
-  //   Managing logged in user state
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser) {
-        axios
-          .post(`${import.meta.env.VITE_api_URL}/jwt`, {
-            email: currentUser.email,
-          })
-          .then((data) => {
-            localStorage.setItem("access-token", data.data.token);
-          })
-          .catch((error) => {
-            console.log(error);
-          });
-      } else {
+      if (!currentUser) {
         localStorage.removeItem("access-token");
       }
       setLoading(false);
     });
 
-    return () => {
-      return unsubscribe();
-    };
+    return () => unsubscribe();
   }, []);
 
   const authInfo = {

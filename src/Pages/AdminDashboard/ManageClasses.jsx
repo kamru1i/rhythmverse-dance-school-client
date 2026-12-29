@@ -1,67 +1,69 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext } from "react";
+import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import { AuthContext } from "../../provider/AuthProvider";
-import { useQuery } from "@tanstack/react-query";
 import ManageClassesCard from "../../components/ManageClassesCard/ManageClassesCard";
 
 const ManageClasses = () => {
   const [axiosSecure] = useAxiosSecure();
   const { user, loading } = useContext(AuthContext);
 
-  const { data: myClasses = [], refetch } = useQuery({
+  const {
+    data: myClasses = [],
+    isPending,
+    refetch,
+  } = useQuery({
     queryKey: ["manageClasses", user?.email],
+    enabled: !loading && !!user?.email,
     queryFn: async () => {
-      const response1 = axiosSecure.get("/manageClasses");
-      const response2 = axiosSecure.get("/updatedClasses");
-
-      try {
-        const [data1, data2] = await Promise.all([response1, response2]);
-        const combinedData = [...data1.data, ...data2.data];
-        return combinedData;
-      } catch (error) {
-        console.log(error);
-      }
+      const [pendingRes, updatedRes] = await Promise.all([
+        axiosSecure.get("/manageClasses"),
+        axiosSecure.get("/updatedClasses"),
+      ]);
+      return [...pendingRes.data, ...updatedRes.data];
     },
   });
-  useEffect(() => {
-    if (myClasses.length !== 0) {
-      refetch();
-    }
-  }, [myClasses, refetch]);
 
   return (
     <div>
       <h2 className="text-2xl font-bold text-center mt-6">Manage Classes</h2>
 
-      <div className="overflow-x-auto mt-10">
-        <table className="table table-zebra text-lg">
-          {/* head */}
-          <thead>
-            <tr className="text-lg">
-              <th></th>
-              <th>Image</th>
-              <th>Name</th>
-              <th>Instructor</th>
-              <th>Instructor Email</th>
-              <th>Available Seats</th>
-              <th>Price</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* Row */}
-            {myClasses.map((singleClass, index) => (
-              <ManageClassesCard
-                key={singleClass._id}
-                singleClass={singleClass}
-                index={index}
-                refetch={refetch}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {isPending ? (
+        <div className="flex justify-center py-16">
+          <span className="loading loading-spinner loading-lg text-primary" />
+        </div>
+      ) : (
+        <div className="overflow-x-auto mt-10">
+          <table className="table table-zebra text-base">
+            <thead>
+              <tr className="text-base">
+                <th>#</th>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Instructor</th>
+                <th>Instructor Email</th>
+                <th>Seats</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {myClasses.map((singleClass, index) => (
+                <ManageClassesCard
+                  key={singleClass._id}
+                  singleClass={singleClass}
+                  index={index}
+                  refetch={refetch}
+                />
+              ))}
+            </tbody>
+          </table>
+          {myClasses.length === 0 && (
+            <p className="text-center py-10 opacity-70">No classes found.</p>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,119 +1,77 @@
-import React, { useContext } from "react";
 import { Link, NavLink } from "react-router-dom";
-import Container from "../../components/Container/Container";
+import { TiArrowBackOutline } from "react-icons/ti";
+import { FaBook, FaBookMedical, FaDollarSign, FaUsers } from "react-icons/fa";
 import useAdmin from "../../hooks/useAdmin";
 import useInstructor from "../../hooks/useInstructor";
-import { TiArrowBackOutline } from "react-icons/ti";
-import { FaBook, FaBookMedical, FaDollarSign } from "react-icons/fa";
 
 const Sidebar = () => {
   const [isAdmin] = useAdmin();
-
   const [isInstructor] = useInstructor();
 
+  const linkClass = ({ isActive }) =>
+    `text-lg font-semibold flex items-center gap-2 py-2 px-3 rounded transition hover:bg-black/10 ${
+      isActive ? "bg-black/10 underline" : ""
+    }`;
+
   return (
-    <div className="drawer-side">
-      <label className="drawer-overlay"></label>
-      <ul className="menu w-40 lg:w-72 h-full bg-[#FDD8D6] text-base-content">
-        {/* Sidebar content here */}
-        <Container className="relative">
+    <div className="drawer-side z-40">
+      <label
+        htmlFor="dashboard-drawer"
+        aria-label="Close sidebar"
+        className="drawer-overlay"
+      />
+      <aside className="menu w-64 lg:w-72 min-h-full bg-[#FDD8D6] text-gray-900 p-6 flex flex-col justify-between">
+        <div>
           {isAdmin ? (
             <>
-              <h3 className="text-2xl font-bold mb-10">Admin Panel</h3>
-
-              <NavLink
-                to="/dashboard/manageClasses"
-                className={({ isActive }) => (isActive ? "text-gray-500" : "")}
-              >
-                <h3 className="text-xl font-semibold hover:scale-105 transition transform mb-4 hover:underline">
-                  Manage Classes
-                </h3>
-              </NavLink>
-              <NavLink
-                to="/dashboard/manageUsers"
-                className={({ isActive }) => (isActive ? "text-gray-500" : "")}
-              >
-                <h3 className="text-xl font-semibold hover:scale-105 transition transform mb-4 hover:underline">
-                  Manage Users
-                </h3>
-              </NavLink>
-
-              <Link
-                to="/"
-                className="text-lg font-semibold inline-flex gap-2 items-center px-3 py-2 bg-transparent border border-black transition transform hover:scale-105 absolute bottom-16"
-              >
-                <TiArrowBackOutline />
-                Back
-              </Link>
+              <h3 className="text-2xl font-bold mb-8">Admin Panel</h3>
+              <nav className="flex flex-col gap-2">
+                <NavLink to="/dashboard/manageClasses" className={linkClass}>
+                  <FaBook /> Manage Classes
+                </NavLink>
+                <NavLink to="/dashboard/manageUsers" className={linkClass}>
+                  <FaUsers /> Manage Users
+                </NavLink>
+              </nav>
             </>
           ) : isInstructor ? (
             <>
-              <h3 className="text-2xl font-bold mb-10">Instructor Panel</h3>
-
-              <NavLink
-                to="/dashboard/addClass"
-                className={({ isActive }) => (isActive ? "text-gray-500" : "")}
-              >
-                <h3 className="text-xl font-semibold hover:scale-105 transition transform mb-4 hover:underline inline-flex items-center gap-2">
+              <h3 className="text-2xl font-bold mb-8">Instructor Panel</h3>
+              <nav className="flex flex-col gap-2">
+                <NavLink to="/dashboard/addClass" className={linkClass}>
                   <FaBookMedical /> Add a Class
-                </h3>
-              </NavLink>
-              <NavLink
-                to="/dashboard/myClasses"
-                className={({ isActive }) => (isActive ? "text-gray-500" : "")}
-              >
-                <h3 className="text-xl font-semibold hover:scale-105 transition transform mb-4 hover:underline inline-flex items-center gap-2">
+                </NavLink>
+                <NavLink to="/dashboard/myClasses" className={linkClass}>
                   <FaBook /> My Classes
-                </h3>
-              </NavLink>
-              <Link
-                to="/"
-                className="text-lg font-semibold inline-flex gap-2 items-center px-3 py-2 bg-transparent border border-black transition transform hover:scale-105 absolute left-12 bottom-16"
-              >
-                <TiArrowBackOutline />
-                Back
-              </Link>
+                </NavLink>
+              </nav>
             </>
           ) : (
             <>
-              <h3 className="text-2xl font-bold mb-10">Student's Panel</h3>
-
-              <NavLink
-                to="/dashboard/mySelectedClass"
-                className={({ isActive }) => (isActive ? "text-gray-500" : "")}
-              >
-                <h3 className="text-xl font-semibold hover:scale-105 transition transform mb-4 hover:underline inline-flex items-center gap-2">
+              <h3 className="text-2xl font-bold mb-8">Student&apos;s Panel</h3>
+              <nav className="flex flex-col gap-2">
+                <NavLink to="/dashboard/mySelectedClass" className={linkClass}>
                   <FaBook /> Selected Classes
-                </h3>
-              </NavLink>
-              <NavLink
-                to="/dashboard/myEnrolledClass"
-                className={({ isActive }) => (isActive ? "text-gray-500" : "")}
-              >
-                <h3 className="text-xl font-semibold hover:scale-105 transition transform mb-4 hover:underline inline-flex items-center gap-2">
+                </NavLink>
+                <NavLink to="/dashboard/myEnrolledClass" className={linkClass}>
                   <FaBookMedical /> Enrolled Classes
-                </h3>
-              </NavLink>
-              <NavLink
-                to="/dashboard/paymentHistory"
-                className={({ isActive }) => (isActive ? "text-gray-500" : "")}
-              >
-                <h3 className="text-xl font-semibold hover:scale-105 transition transform mb-4 hover:underline inline-flex items-center gap-2">
+                </NavLink>
+                <NavLink to="/dashboard/paymentHistory" className={linkClass}>
                   <FaDollarSign /> Payment History
-                </h3>
-              </NavLink>
-
-              <Link
-                to="/"
-                className="text-lg font-semibold inline-flex gap-2 items-center px-3 py-2 bg-transparent border border-black transition transform hover:scale-105 absolute left-12 bottom-16"
-              >
-                <TiArrowBackOutline />
-                Back
-              </Link>
+                </NavLink>
+              </nav>
             </>
           )}
-        </Container>
-      </ul>
+        </div>
+
+        <Link
+          to="/"
+          className="text-lg font-semibold inline-flex gap-2 items-center justify-center px-4 py-2 border border-gray-900 rounded transition hover:bg-black/10 mt-8"
+        >
+          <TiArrowBackOutline />
+          Back to Home
+        </Link>
+      </aside>
     </div>
   );
 };

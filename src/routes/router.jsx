@@ -11,6 +11,9 @@ import MySelectedClass from "../Pages/StudentDashboard/MySelectedClass";
 import MyEnrolledClass from "../Pages/StudentDashboard/MyEnrolledClass";
 import PaymentHistory from "../Pages/StudentDashboard/PaymentHistory";
 import PrivateRoute from "./PrivateRoute";
+import AdminRoute from "./AdminRoute";
+import InstructorRoute from "./InstructorRoute";
+import DashboardRedirect from "./DashboardRedirect";
 import Payment from "../Pages/StudentDashboard/Payment";
 import AddClass from "../Pages/InstructorDashboard/AddClass";
 import MyClasses from "../Pages/InstructorDashboard/MyClasses";
@@ -22,38 +25,43 @@ const router = createBrowserRouter([
   {
     path: "/",
     errorElement: <Error />,
-    element: <Main></Main>,
+    element: <Main />,
     children: [
       {
         path: "/",
-        element: <Home></Home>,
+        element: <Home />,
       },
       {
         path: "/classes",
-        element: <Classes></Classes>,
+        element: <Classes />,
       },
       {
         path: "/instructors",
-        element: <Instructors></Instructors>,
+        element: <Instructors />,
       },
     ],
   },
   {
     path: "/login",
-    element: <Login></Login>,
+    element: <Login />,
   },
   {
     path: "/register",
-    element: <Register></Register>,
+    element: <Register />,
   },
   {
-    path: "dashboard",
+    path: "/dashboard",
+    errorElement: <Error />,
     element: (
       <PrivateRoute>
         <Dashboard />
       </PrivateRoute>
     ),
     children: [
+      {
+        index: true,
+        element: <DashboardRedirect />,
+      },
       {
         path: "mySelectedClass",
         element: <MySelectedClass />,
@@ -72,23 +80,43 @@ const router = createBrowserRouter([
       },
       {
         path: "addClass",
-        element: <AddClass />,
+        element: (
+          <InstructorRoute>
+            <AddClass />
+          </InstructorRoute>
+        ),
       },
       {
         path: "myClasses",
-        element: <MyClasses />,
+        element: (
+          <InstructorRoute>
+            <MyClasses />
+          </InstructorRoute>
+        ),
       },
       {
         path: "updateClass/:id",
-        element: <UpdateMyClasses />,
+        element: (
+          <InstructorRoute>
+            <UpdateMyClasses />
+          </InstructorRoute>
+        ),
       },
       {
         path: "manageClasses",
-        element: <ManageClasses />,
+        element: (
+          <AdminRoute>
+            <ManageClasses />
+          </AdminRoute>
+        ),
       },
       {
         path: "manageUsers",
-        element: <ManageUsers />,
+        element: (
+          <AdminRoute>
+            <ManageUsers />
+          </AdminRoute>
+        ),
       },
     ],
   },

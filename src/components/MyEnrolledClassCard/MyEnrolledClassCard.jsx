@@ -1,25 +1,24 @@
-import React from "react";
-// import { IoCheckmarkDoneCircleSharp } from "react-icons/io";
-
 const MyEnrolledClassCard = ({ singleClass, index }) => {
-  const { name, image, email, price, date, transactionId } = singleClass;
+  const { name, image, email, price, date } = singleClass;
+
   return (
     <tr>
       <th>{index + 1}</th>
       <td>
         <img
-          className="w-24 h-20 rounded-r-full rounded-b-full"
+          className="w-24 h-20 object-cover rounded-r-full rounded-b-full"
           src={image}
-          alt=""
+          alt={name || "Enrolled class"}
         />
       </td>
       <td>{name}</td>
       <td>{email}</td>
-      <td>${price}</td>
+      <td>${Number(price) || 0}</td>
       <td>{date}</td>
       <td>
-        Successful
-        {/* <IoCheckmarkDoneCircleSharp /> */}
+        <span className="badge badge-success text-white font-semibold">
+          Successful
+        </span>
       </td>
     </tr>
   );

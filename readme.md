@@ -1,37 +1,36 @@
-\*\*\* Website name: RhythmVerse Dance School
+# RhythmVerse Dance School — Client
 
-- The website is based on music dance school
-- website have several type of dance classes data with popular class and instructors
-- we used firebase authentication for login and signup process
-- used mongoDb database to store data
-- user can enroll in class and can delete it also, he also can pay in a payment page
-- we have done payment integration using react stripe
-- added instructor page, he can add new class and see the updates about new classes
-- admin dashboard also added, where he can approve/deny any pending classes
-- admin can make any user instructor or admin if he wants to
+A full-stack dance school management & enrollment platform built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **DaisyUI v5**, **Firebase Auth**, **TanStack Query v5**, and **Stripe**.
 
-\*\*\* Used packages/ technology name
+## Live Links
+- **Frontend (Firebase Hosting):** https://rhythmverse-dance-school.web.app
+- **Backend API (Vercel):** https://rhythm-verse-dance-school-server.vercel.app
 
-- react js
-- react router dom
-- @react-spring/web
-- @stripe/react-stripe-js
-- @stripe/stripe-js
-- @tanstack/react-query
-- aos
-- axios
-- firebase
-- lottie-react
-- moment
-- react
-- react-dom
-- react-helmet-async
-- react-hook-form
-- react-icons
-- react-router-dom
-- sweetalert2
-- swiper
+## Features
+- **Public Showcase:** Hero carousel, popular classes, popular instructors, top instructor spotlight, recent news, light/dark theme toggle (persisted).
+- **Student Dashboard:** Select/remove classes, Stripe card checkout, enrolled classes list, payment history.
+- **Instructor Dashboard:** Add new classes (ImgBB image upload), view admin status/feedback, edit seats/pricing, delete classes.
+- **Admin Dashboard:** Approve/deny pending classes, send review feedback, promote users to Instructor or Admin.
+- **Security & Auth:** Firebase Authentication with live ID token forwarding to the API (`useAxiosSecure`), role-guarded routes (`AdminRoute`, `InstructorRoute`, `PrivateRoute`).
 
-\*\*\* Live site link: https://rhythmverse-dance-school.web.app/
+## Tech Stack
+- React 19, Vite 8, React Router 7
+- Tailwind CSS v4, DaisyUI v5
+- TanStack Query v5, Axios, React Hook Form
+- Firebase Auth v13, Stripe (`@stripe/react-stripe-js` v8)
+- Swiper v14, React Spring v10, Lottie React v3, AOS, SweetAlert2, React Icons v5
 
-**_ Thank you _**
+## Local Setup
+
+```bash
+npm install
+cp .env.example .env.local
+# Fill in Firebase, API URL, Stripe PK, and ImgBB token in .env.local
+npm run dev
+```
+
+## Scripts
+- `npm run dev` — Start Vite dev server
+- `npm run build` — Build production bundle
+- `npm run lint` — Run ESLint 10 (`--max-warnings 0`)
+- `npm run preview` — Preview production build locally

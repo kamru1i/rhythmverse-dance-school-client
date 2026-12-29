@@ -1,37 +1,40 @@
-import React, { useContext } from "react";
 import Banner from "./Banner";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { Helmet } from "react-helmet-async";
 import PopularClasses from "./PopularClasses";
 import PopularInstructors from "./PopularInstructors";
 import TopInstructor from "./TopInstructor";
 import RecentNews from "./RecentNews";
-import { AuthContext } from "../../provider/AuthProvider";
-import { Helmet } from "react-helmet-async";
+import { API_BASE_URL } from "../../config/api";
 
 const Home = () => {
-  const { dark, user, loading } = useContext(AuthContext);
-  const { data: classes = [] } = useQuery({
-    queryKey: ["classes"],
+  const { data: classes = [], isPending } = useQuery({
+    queryKey: ["popularClasses", 6],
     queryFn: async () => {
-      const res = await axios.get(
-        `${import.meta.env.VITE_api_URL}/classes?limit=${6}`
-      );
+      const res = await axios.get(`${API_BASE_URL}/classes?limit=6`);
       return res.data;
     },
   });
 
   return (
-    <div data-theme={dark ? "dark" : "light"} className="pt-24">
+    <div className="pt-24">
       <Helmet>
         <title>RhythmVerse | Home</title>
       </Helmet>
 
-      <Banner></Banner>
-      <PopularClasses classes={classes} />
-      <PopularInstructors classes={classes} />
-      <TopInstructor classes={classes} />
-
+      <Banner />
+      {isPending ? (
+        <div className="flex justify-center py-20">
+          <span className="loading loading-spinner loading-lg text-primary" />
+        </div>
+      ) : (
+        <>
+          <PopularClasses classes={classes} />
+          <PopularInstructors classes={classes} />
+          <TopInstructor classes={classes} />
+        </>
+      )}
       <RecentNews />
     </div>
   );

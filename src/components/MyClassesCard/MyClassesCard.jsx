@@ -1,8 +1,7 @@
-import React, { useState } from "react";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Swal from "sweetalert2";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
 
 const MyClassesCard = ({ classes, refetch }) => {
   const {
@@ -19,68 +18,114 @@ const MyClassesCard = ({ classes, refetch }) => {
 
   const [axiosSecure] = useAxiosSecure();
 
-  const handleDelete = (id) => {
-    axiosSecure.delete(`/myClasses/${id}`).then((data) => {
-      console.log(data);
-      if (data.data.deletedCount > 0) {
+  const handleDelete = async (id) => {
+    const confirm = await Swal.fire({
+      title: "Delete this class?",
+      text: "This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Yes, delete",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const res = await axiosSecure.delete(`/myClasses/${id}`);
+      if (res.data?.deletedCount > 0) {
         Swal.fire({
           position: "top-end",
           icon: "success",
-          title: "Deleted Done",
+          title: "Class deleted",
           showConfirmButton: false,
           timer: 1500,
         });
         refetch();
       }
-    });
+    } catch (err) {
+      Swal.fire({
+        icon: "error",
+        title: "Delete failed",
+        text: err?.response?.data?.message || "Please try again.",
+      });
+    }
   };
+
   return (
-    <div className="card relative lg:card-side border shadow-xl">
-      <figure>
-        <img className="w-[500px] h-full" src={image} alt="Album" />
+    <div className="card lg:card-side border border-base-300 bg-base-100 shadow-xl overflow-hidden">
+      <figure className="lg:w-80 shrink-0">
+        <img
+          className="w-full h-64 lg:h-full object-cover"
+          src={image}
+          alt={title || "Dance class"}
+        />
       </figure>
       <div className="card-body">
-        <h2 className="card-title text-2xl">{title}</h2>
-        <p className="text-lg w-1/2">{details}</p>
-        <p className="text-lg">
-          <span className="font-bold">Price:</span> ${price}
-        </p>
-        <p className="text-lg">
-          <span className="font-bold">Total Seat:</span> {seats}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="card-title text-2xl">{title}</h2>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-semibold">
+              Students: {Number(students) || 0}
+            </span>
+            <span
+              className={`badge font-semibold ${
+                status === "Approved"
+                  ? "badge-success"
+                  : status === "Denied"
+                  ? "badge-error"
+                  : "bg-[#FDD8D6] text-gray-900"
+              }`}
+            >
+              {status}
+            </span>
+          </div>
+        </div>
+
+        <p className="text-base opacity-80">{details}</p>
+        <div className="flex flex-wrap gap-6 text-base">
+          <p>
+            <span className="font-bold">Price:</span> ${Number(price) || 0}
+          </p>
+          <p>
+            <span className="font-bold">Total Seats:</span> {Number(seats) || 0}
+          </p>
+        </div>
+
         {(status === "Denied" || status === "Approved") && feedback && (
-          <p className="text- text-gray-500">
+          <p className="text-sm opacity-75">
             [<span className="font-bold">Feedback:</span> {feedback}]
           </p>
         )}
+
+        <div className="card-actions justify-end items-center gap-3 mt-4">
+          <button
+            type="button"
+            onClick={() => handleDelete(_id)}
+            className="btn btn-sm btn-outline btn-error inline-flex items-center gap-2"
+          >
+            <FaTrashAlt />
+            Delete
+          </button>
+          {status === "Denied" ? (
+            <button
+              type="button"
+              disabled
+              className="btn btn-sm bg-[#FDD8D6] text-gray-900 opacity-50"
+            >
+              <FaEdit />
+              Edit
+            </button>
+          ) : (
+            <Link
+              to={`/dashboard/updateClass/${_id}`}
+              className="btn btn-sm inline-flex items-center gap-2 bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC]"
+            >
+              <FaEdit />
+              Edit
+            </Link>
+          )}
+        </div>
       </div>
-      <button
-        onClick={() => handleDelete(_id)}
-        className="absolute text-lg font-semibold top-2 right-[260px] inline-flex items-center gap-2 text-red-600"
-      >
-        <FaTrashAlt />
-        Delete
-      </button>
-      <p className="top-2 right-28 text-lg font-semibold absolute">
-        Total Students: {students}
-      </p>
-      <div className="badge bg-[#FDD8D6] mr-2 mt-2 text-base p-3">{status}</div>
-      <Link
-        to={`/dashboard/updateClass/${_id}`}
-        className={`card-actions absolute bottom-8 right-6 items-end justify-end ${
-          status === "Denied" ? "btn-disabled" : ""
-        }`}
-      >
-        <label
-          htmlFor="modal"
-          className={`btn btn-sm inline-flex items-center gap-2 bg-[#FDD8D6] ${
-            status === "Denied" ? "btn-disabled" : ""
-          }`}
-        >
-          <FaEdit />
-          Edit
-        </label>
-      </Link>
     </div>
   );
 };

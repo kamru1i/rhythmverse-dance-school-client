@@ -1,8 +1,7 @@
-import React from "react";
-import Container from "../../components/Container/Container";
-import PopularInstructorsCard from "../../components/PopularInstructorsCard/PopularInstructorsCard";
 import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
+import Container from "../../components/Container/Container";
+import PopularInstructorsCard from "../../components/PopularInstructorsCard/PopularInstructorsCard";
 
 const PopularInstructors = ({ classes }) => {
   return (
@@ -21,11 +20,14 @@ const PopularInstructors = ({ classes }) => {
           ))}
         </div>
 
-        <Link to="/instructors" className="card-actions justify-end mt-10">
-          <button className="px-5 py-3 bg-[#FDD8D6] hover:bg-[#DDDCDC] cursor-pointer text-base lg:text-lg font-medium uppercase transition transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:transform-none inline-flex items-center gap-3">
-            See All Instructors <FaArrowRight></FaArrowRight>
-          </button>
-        </Link>
+        <div className="flex justify-end mt-10">
+          <Link
+            to="/instructors"
+            className="px-5 py-3 bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC] cursor-pointer text-base lg:text-lg font-medium uppercase transition transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:transform-none inline-flex items-center gap-3"
+          >
+            See All Instructors <FaArrowRight />
+          </Link>
+        </div>
       </div>
     </Container>
   );

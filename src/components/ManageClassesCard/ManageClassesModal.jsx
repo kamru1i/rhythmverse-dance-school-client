@@ -1,83 +1,69 @@
-import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Swal from "sweetalert2";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
 
-const ManageClassesModal = ({ id, refetch }) => {
+const ManageClassesModal = ({ id, isOpen, onClose, refetch }) => {
   const [axiosSecure] = useAxiosSecure();
   const { register, handleSubmit, reset } = useForm();
-  const onSubmit = (data) => {
-    console.log(data, id);
-    // The class is declined due to plagiarism content. Please add new class with unique content.
-    const updateFeedback = {
-      feedback: data.feedback,
-    };
-    axiosSecure
-      .put(`/updateFeedback/${id}`, updateFeedback)
-      .then((data) => {
-        console.log(data.data);
-        if (
-          data.data.classesResult.modifiedCount > 0 &&
-          data.data.classUpdatesResult.modifiedCount > 0
-        ) {
-          Swal.fire({
-            position: "top-end",
-            icon: "success",
-            title: "Feedback Sent",
-            showConfirmButton: false,
-            timer: 1500,
-          });
-          refetch();
-          reset();
-          closeModal();
-        }
-      })
-      .catch((error) => {
-        console.log(error);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  const onSubmit = async (data) => {
+    try {
+      const res = await axiosSecure.put(`/updateFeedback/${id}`, {
+        feedback: data.feedback.trim(),
       });
-  };
-
-  const closeModal = () => {
-    const modalToggle = document.getElementById(`modal-${id}`);
-    if (modalToggle) {
-      modalToggle.checked = false;
+      if (res.data?.classesResult?.modifiedCount > 0) {
+        Swal.fire({
+          position: "top-end",
+          icon: "success",
+          title: "Feedback Sent",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+        reset();
+        onClose();
+        refetch();
+      }
+    } catch (err) {
+      Swal.fire({
+        icon: "error",
+        title: "Could not send feedback",
+        text: err?.response?.data?.message || "Please try again.",
+      });
     }
   };
-
-  useEffect(() => {
-    const modalToggle = document.getElementById(`modal-${id}`);
-    if (modalToggle) {
-      modalToggle.checked = false;
-    }
-  }, [id]);
 
   return (
-    <>
-      <input type="checkbox" id={`modal-${id}`} className="modal-toggle" />
-      <div className="modal">
-        <div className="modal-box">
-          <h3 className="font-bold text-lg mb-4">Feedback</h3>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <textarea
-              className="p-3 border-2 rounded border-[#FDD8D6]"
-              name="feedback"
-              type="text"
-              {...register("feedback")}
-              placeholder="write your feedback..."
-              cols="51"
-              rows="5"
-              required
-            ></textarea>
+    <div className="modal modal-open" role="dialog" aria-modal="true">
+      <div className="modal-box">
+        <h3 className="font-bold text-lg mb-4">Send Feedback</h3>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <textarea
+            className="textarea textarea-bordered border-2 border-[#FDD8D6] w-full"
+            {...register("feedback", { required: true, minLength: 2 })}
+            placeholder="Write your feedback..."
+            rows="5"
+            required
+          />
 
-            <div className="modal-action">
-              <label className="btn" type="submit">
-                <input htmlFor={`modal-${id}`} type="submit" value="Send" />
-              </label>
-            </div>
-          </form>
-        </div>
+          <div className="modal-action">
+            <button type="button" onClick={onClose} className="btn btn-ghost">
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn bg-[#FDD8D6] text-gray-900 hover:bg-[#DDDCDC]"
+            >
+              Send
+            </button>
+          </div>
+        </form>
       </div>
-    </>
+      <div className="modal-backdrop" onClick={onClose} />
+    </div>
   );
 };
 

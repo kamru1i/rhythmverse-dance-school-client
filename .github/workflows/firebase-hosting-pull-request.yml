@@ -1,0 +1,51 @@
+name: Deploy to Firebase Hosting on PR
+
+on:
+  pull_request:
+
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  build_and_preview:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_apiKey: ${{ secrets.VITE_APIKEY }}
+          VITE_authDomain: ${{ secrets.VITE_AUTHDOMAIN }}
+          VITE_projectId: ${{ secrets.VITE_PROJECTID }}
+          VITE_storageBucket: ${{ secrets.VITE_STORAGEBUCKET }}
+          VITE_messagingSenderId: ${{ secrets.VITE_MESSAGINGSENDERID }}
+          VITE_appId: ${{ secrets.VITE_APPID }}
+          VITE_api_URL: ${{ secrets.VITE_API_URL }}
+          VITE_Payment_Gateway_PK: ${{ secrets.VITE_PAYMENT_GATEWAY_PK }}
+          VITE_Image_Upload_Token: ${{ secrets.VITE_IMAGE_UPLOAD_TOKEN }}
+      - name: Check Firebase service account secret
+        id: check_secret
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_RHYTHMVERSE_DANCE_SCHOOL }}
+        run: |
+          if [ -n "$SA" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::FIREBASE_SERVICE_ACCOUNT_RHYTHMVERSE_DANCE_SCHOOL secret is not configured. Skipping Firebase preview deploy."
+          fi
+      - name: Deploy preview to Firebase Hosting
+        if: steps.check_secret.outputs.configured == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_RHYTHMVERSE_DANCE_SCHOOL }}
+          projectId: rhythmverse-dance-school
