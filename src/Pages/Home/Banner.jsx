@@ -118,10 +118,10 @@ const Banner = () => {
         {BANNER_SLIDES.map((slide, index) => (
           <SwiperSlide
             key={slide.title}
-            className="relative h-[calc(100vh-4rem)] min-h-[540px]"
+            className="relative h-[calc(100vh-4rem)] supports-[height:100dvh]:h-[calc(100dvh-4rem)] min-h-[540px]"
           >
             <img
-              className="w-full h-[calc(100vh-4rem)] min-h-[540px] object-cover object-[center_20%]"
+              className="w-full h-[calc(100vh-4rem)] supports-[height:100dvh]:h-[calc(100dvh-4rem)] min-h-[540px] object-cover object-[center_20%]"
               src={slide.image}
               alt={slide.tag}
               loading={index === 0 ? "eager" : "lazy"}

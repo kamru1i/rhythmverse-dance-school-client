@@ -29,7 +29,6 @@ export default defineConfig({
           if (
             id.includes("react-icons") ||
             id.includes("sweetalert2") ||
-            id.includes("aos") ||
             id.includes("swiper") ||
             id.includes("@react-spring") ||
             id.includes("react-hook-form") ||
