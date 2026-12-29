@@ -10,6 +10,12 @@ import ClassesCard from "../components/ClassesCard/ClassesCard";
 import { AuthContext } from "../provider/AuthProvider";
 import { API_BASE_URL } from "../config/api";
 
+vi.mock("../firebase/firebase.config", () => ({
+  default: {},
+  auth: { currentUser: null },
+  storage: {},
+}));
+
 vi.mock("../hooks/useAxiosSecure", () => ({
   default: () => [
     {
